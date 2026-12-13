@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 const port = Number(process.env.PORT ?? 3001);
 
 const server = createServer((request, response) => {
-  const pathname = new URL(request.url, 'http://localhost').pathname;
+  const pathname = request.url?.split('?', 1)[0];
   response.setHeader('Content-Type', 'application/json; charset=utf-8');
 
   if (request.method === 'GET' && pathname === '/api/health') {
