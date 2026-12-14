@@ -1,0 +1,16 @@
+services:
+  api:
+    image: "${KANBAN_API_IMAGE:?Set KANBAN_API_IMAGE to the API image}"
+    ports:
+      - "${KANBAN_API_BIND:-127.0.0.1}:${KANBAN_API_PORT:-3001}:3001"
+    user: node
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health').then(r => { if (!r.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
