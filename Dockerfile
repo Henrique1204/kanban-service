@@ -1,10 +1,24 @@
-FROM node:24-bookworm-slim
+FROM node:24-bookworm-slim AS development
 WORKDIR /app
+COPY package.json package-lock.json ./
+RUN --mount=type=bind,source=.npmrc,target=/app/.npmrc npm ci
+COPY tsconfig.json ./
+COPY database/migrations ./database/migrations
+COPY src ./src
+CMD ["npm", "run", "dev"]
+
+FROM development AS build
+RUN npm run build
+
+FROM node:24-bookworm-slim AS production
+WORKDIR /app
+ENV NODE_ENV=production
 
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+RUN --mount=type=bind,source=.npmrc,target=/app/.npmrc npm ci --omit=dev
 
-COPY server.mjs ./
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/database/migrations ./database/migrations
 USER node
 EXPOSE 3001
-CMD ["node", "server.mjs"]
+CMD ["node", "dist/server.js"]

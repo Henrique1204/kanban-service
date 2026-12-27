@@ -1,0 +1,4 @@
+interface:
+  display_name: "Gerenciar vulnerabilidades"
+  short_description: "Triagem, correção e revisão de exceções de segurança"
+  default_prompt: "Use $gerenciar-vulnerabilidades para revisar a API, validar versões candidatas e conferir as exceções vigentes."

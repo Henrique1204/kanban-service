@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "rootDir": "src",
+    "paths": {
+      "@core/*": ["./src/core/*.ts"],
+      "@modules/*": ["./src/modules/*.ts"]
+    },
+    "outDir": "dist",
+    "rewriteRelativeImportExtensions": true,
+    "erasableSyntaxOnly": true,
+    "strict": true,
+    "noEmitOnError": true
+  },
+  "include": ["src"]
+}

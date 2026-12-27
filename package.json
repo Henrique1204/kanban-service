@@ -4,6 +4,42 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node server.mjs"
+    "setup": "npm ci",
+    "docs:setup": "npm --prefix website ci",
+    "docs:dev": "npm --prefix website run start",
+    "docs:build": "npm --prefix website run build",
+    "review:list": "node scripts/review-comments.mjs list",
+    "review:clean": "node scripts/review-comments.mjs clean",
+    "dev": "node --watch --import tsx src/server.ts --local-env",
+    "build": "tsc && tsc-alias --resolve-full-paths",
+    "check": "biome check --write",
+    "format": "biome format --write",
+    "db:migrate": "node src/database/migrate.ts",
+    "start": "node dist/server.js",
+    "test": "node --import tsx --test \"tests/*.test.mjs\"",
+    "security:age": "node scripts/check-release-age.mjs",
+    "security": "node scripts/trivy.mjs all",
+    "security:fs": "node scripts/trivy.mjs fs",
+    "security:image": "node scripts/trivy.mjs image"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.5",
+    "helmet": "8.3.1",
+    "pg": "8.23.1",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
+    "@types/swagger-ui-express": "4.1.8",
+    "pino-pretty": "13.2.0",
+    "swagger-ui-express": "5.0.1",
+    "tsc-alias": "1.9.12",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
   }
 }

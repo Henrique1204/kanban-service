@@ -1,0 +1,4 @@
+interface:
+  display_name: "Comentários para revisão"
+  short_description: "Explicar o código e limpar notas após a aprovação"
+  default_prompt: "Use $comentar-para-revisao para explicar as alterações desta entrega em comentários temporários."

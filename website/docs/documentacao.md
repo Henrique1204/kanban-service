@@ -1,0 +1,48 @@
+# Documentação e revisão
+
+## Duas perguntas, dois pontos de consulta
+
+Para saber qual requisição enviar, abra o [Swagger local](http://localhost:3001/api/docs/). Para entender por que a rota existe, como ela chega ao PostgreSQL ou quais testes protegem seu comportamento, mantenha o guia no Docusaurus.
+
+O site está em `website/` com manifesto, lockfile e política npm próprios. Rodar a API não requer React nem o empacotador da documentação. O conteúdo fica versionado junto ao serviço e pode ser revisado no mesmo diff da alteração.
+
+## Execute e valide
+
+```sh
+npm run docs:setup
+npm run docs:dev
+```
+
+Abra [127.0.0.1:3100](http://127.0.0.1:3100/). A API pode ficar desligada durante a leitura. Para validar os links internos e gerar HTML, execute `npm run docs:build`. Para pré-visualizar a saída estática, pare o servidor de desenvolvimento e rode `npm --prefix website run serve`. Publicação é uma decisão separada. Ajuste `url` e `baseUrl` antes de usar outro domínio ou caminho.
+
+## Entenda a montagem
+
+- `@docusaurus/core` fornece a CLI e a geração estática. O preset `@docusaurus/preset-classic` reúne o tema, a navegação e a leitura dos guias. Blog e páginas independentes estão desativados. O índice de documentação ocupa a raiz.
+- `@mdx-js/react` conecta o conteúdo MDX ao React. `react` e `react-dom` renderizam e tornam a página interativa no navegador. Para exemplos comuns, mantenha Markdown e blocos de código. Só adicione componentes quando a interação ajudar a explicar o comportamento.
+- `docusaurus.config.js` define idioma, URLs e menu. `sidebars.js` agrupa os documentos em ordem de leitura. `src/css/kanban.css` ajusta tipografia e contraste em temas claro e escuro.
+- O campo `overrides` do manifesto fixa versões transitivas corrigidas de `css-what`, `serialize-javascript`, `tinypool`, `uuid` e `websocket-driver`. Elas foram escolhidas após a auditoria do conjunto inicial. Reavalie cada fixação ao atualizar o Docusaurus. Teste o servidor local e o build estático, pois algumas versões atravessam limites de compatibilidade dos pacotes pais.
+
+## Atualize a documentação junto com a mudança
+
+Sempre que mudar algo documentado, atualize os guias na mesma entrega. Essa regra está em `AGENTS.md`, na raiz do serviço. Procure pelo nome antigo e pelo comportamento anterior no README, nos guias e nos exemplos. Se mudar um contrato HTTP, confira também a especificação OpenAPI e as respostas reais da API.
+
+Por exemplo, quem prepara só a API usa [`npm run setup`](./decisoes.md#npm-ci). Quem já executou `pnpm setup:dev` no projeto pai pode pular essa etapa. Se o comando de instalação mudar, revise tanto os [primeiros passos](./inicio.md) quanto o registro de decisões e o README.
+
+Teste os comandos afetados e execute `npm run docs:build`. O build detecta links internos quebrados, mas um comando antigo ainda pode gerar uma página válida.
+
+## Acrescente uma decisão
+
+Crie `website/docs/assunto.md`, inclua o ID `assunto` na barra lateral e vincule o guia ao [registro de decisões](./decisoes.md). Para reutilizar essa estrutura em outro serviço, substitua os títulos, defina os caminhos de origem e siga este roteiro.
+
+1. Dedique uma entrada a cada biblioteca no registro. Explique o problema em linguagem simples e o que aconteceria se a removêssemos.
+   Mostre um cenário de produção, inclusive quando o ganho ocorrer só durante o desenvolvimento. Compare com uma alternativa e indique quando reconsiderar. Separe evidência de adoção, orientação oficial e avaliação da equipe. Cite a fonte e o ano de pesquisas.
+2. Registre o motivo da escolha e o custo que ela introduz.
+3. Mostre o ponto de entrada, o caminho dos dados e o tratamento de falhas.
+4. Dê um exemplo que outro projeto possa adaptar. Identifique claramente exemplos hipotéticos.
+5. Indique um comando de verificação e o resultado esperado. Confira se o exemplo não inclui credenciais.
+
+## O que permanece depois da revisão
+
+A skill `comentar-para-revisao` orienta a criação de notas com `@revisao:` nos pontos que exigem contexto. Os comentários permanentes continuam explicando restrições duradouras. O guia guarda as decisões e os exemplos de integração.
+
+Use `npm run review:list` durante a revisão. Na aprovação do código ou antes de um commit solicitado ao agente, remova as notas com `npm run review:clean`. Para aprovação parcial, use `npm run review:clean -- src/server.ts`. Verifique o diff e rode os testes novamente. O comando age na cópia de trabalho. Um commit manual usa o índice do Git, então prepare as alterações depois da limpeza.

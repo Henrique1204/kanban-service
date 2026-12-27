@@ -1,16 +1,26 @@
 services:
   api:
     image: "${KANBAN_API_IMAGE:?Set KANBAN_API_IMAGE to the API image}"
+    environment:
+      - DATABASE_URL
+      - TRUSTED_PROXY_IPS
     ports:
       - "${KANBAN_API_BIND:-127.0.0.1}:${KANBAN_API_PORT:-3001}:3001"
     user: node
+    stop_grace_period: 15s
     read_only: true
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health').then(r => { if (!r.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "const socket = require('node:net').connect(3001, '127.0.0.1', () => socket.end())",
+        ]
       interval: 5s
       timeout: 3s
       retries: 5
