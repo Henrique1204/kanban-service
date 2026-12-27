@@ -7,6 +7,20 @@ Execute `npm run docs:setup` uma vez e `npm run docs:dev` para abrir o
 site estático em `website/build`. Consulte também o
 [registro de decisões](website/docs/decisoes.md).
 
+O setup local instala o [Husky](website/docs/testes.md). Antes de cada
+commit da API, o Git roda os testes alterados e relacionados ao índice.
+O GitHub Actions roda a suíte completa com PostgreSQL em cada PR. Para
+exigir o resultado antes do merge, ative a [regra da main](website/docs/testes.md#github-actions).
+A skill
+[`validar-testes`](.agents/skills/validar-testes/SKILL.md) exige autorização
+humana antes de editar testes aprovados ou que falharam e nova aprovação
+do diff antes do commit.
+
+Use [`$retomada`](.agents/skills/retomada/SKILL.md) no Codex para resumir o
+chat anterior mais recente deste repositório, conferir o objetivo inicial,
+as mudanças de escopo e as pendências. A busca sempre exclui o chat atual
+e outros repositórios, inclusive o projeto pai do Kanban.
+
 A [skill de revisão](.agents/skills/comentar-para-revisao/SKILL.md) orienta
 as entregas com notas temporárias. Liste os arquivos com `npm run review:list`.
 Após aprovação integral, execute `npm run review:clean` antes de preparar o

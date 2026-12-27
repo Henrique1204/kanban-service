@@ -13,6 +13,54 @@ npm test
 
 `npm run check` altera arquivos com correções seguras, formatação e organização de imports. Use `npm run format` para formatar somente. `biome ci` é a opção de leitura. O compilador detecta erros de tipos que o executor de testes pode não perceber. `biome.json` define espaços, aspas simples e as regras recomendadas. Artefatos gerados e lockfiles ficam fora da formatação.
 
+## Husky antes do commit
+
+Imagine que você preparou uma alteração com `git add`, encontrou uma falha e corrigiu o arquivo no editor. O `npm test` normal enxerga a correção. Se você esquecer de prepará-la, a versão que entraria no commit continua com o erro.
+
+O [Husky](https://typicode.github.io/husky/get-started.html) configura o Git para executar scripts versionados pela equipe. No Kanban, o [pre-commit](https://git-scm.com/docs/githooks#_pre_commit) usa `git checkout-index` para copiar os arquivos preparados para uma pasta temporária dentro de `.husky/_`. O seletor em `scripts/related-tests.mjs` consulta `git diff --cached` e percorre os imports dos testes nessa cópia com o resolvedor do TypeScript. Uma falha na preparação ou nos testes bloqueia o commit. O índice e as edições locais permanecem intactos.
+
+- Alterar só um guia dispensa a execução. Um teste editado entra diretamente na seleção.
+- Alterar um módulo seleciona todos os testes que o importam direta ou indiretamente, inclusive por aliases. Uma mudança em `BoardSchema.ts` também alcança os testes da documentação OpenAPI.
+- A lista `extra` registra dependências que não aparecem em imports, como a fixture de encerramento e scripts executados em processos filhos. Atualize essa lista ao criar dependências desse tipo. Caminhos calculados em tempo de execução podem escapar da seleção.
+- Mudanças no manifesto, lockfile, configuração npm ou TypeScript, hook ou seletor afetam a suíte inteira. A cópia usa as dependências instaladas localmente. Depois de alterar versões, atualize a instalação.
+
+### Confira a instalação
+
+Na raiz do serviço, execute `npm run setup` depois de clonar ou atualizar dependências. O ciclo `prepare` do npm chama `.husky/install.cjs` em um checkout Git de desenvolvimento. O setup do projeto pai também instala as dependências do serviço com npm. Na imagem Docker não há checkout Git e o instalador não é carregado.
+
+```sh
+git config --local --get core.hooksPath
+git diff --cached
+git hook run pre-commit
+```
+
+O primeiro comando deve imprimir `.husky/_`. O segundo mostra o que você preparou. O último roda a validação sem criar commit. Depois de corrigir um arquivo, prepare a correção e repita o último comando. Se o banco de migrations estiver configurado, providencie uma base vazia a cada execução.
+
+O hook segue o código de saída dos testes selecionados. Casos de integração ignorados por falta de banco continuam ignorados localmente. Para executar tudo manualmente, use `npm test`. O Git não verifica a identidade de quem aprovou um teste.
+
+## GitHub Actions {#github-actions}
+
+O workflow `.github/workflows/tests.yml` executa `npm ci` e `npm test` com Node 24 em cada pull request, grupo da fila de merge e push na main. Não há filtro por arquivos. O job `kanban-service-tests` usa um PostgreSQL 17 temporário com bancos separados para consultas e migrations. A senha é exclusiva do serviço descartável do runner. Não configure credenciais de produção.
+
+### Tornar a verificação obrigatória
+
+O GitHub aplica a proteção no servidor. Publicar o YAML sozinho não bloqueia merges. Depois de publicar o workflow e verificar sua primeira execução em um PR, uma pessoa com acesso administrativo pode importar `.github/rulesets/main-tests.json` em **Settings → Rules → Rulesets → New ruleset → Import a ruleset**. Confira as regras existentes para evitar duplicidade. Como alternativa, com o GitHub CLI autenticado, execute uma vez na raiz do serviço:
+
+```sh
+gh api --method POST repos/Henrique1204/kanban-service/rulesets --input .github/rulesets/main-tests.json
+gh api repos/Henrique1204/kanban-service/rules/branches/main
+```
+
+Confira o contexto `kanban-service-tests` em `required_status_checks`. A [regra de proteção](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets) exige o resultado do GitHub Actions e a branch atualizada com a main. Também pode bloquear pushes diretos sem a verificação. O arquivo local não sincroniza mudanças futuras automaticamente.
+
+### Quando o teste falhar
+
+1. Preserve o caso e compare o esperado com o observado. Investigue primeiro o ambiente e a implementação.
+2. Se o contrato mudou, explique qual teste precisa mudar e por quê. Aguarde autorização humana específica **antes de editar** qualquer teste já aprovado ou que tenha falhado.
+3. Apresente o diff e os resultados para nova aprovação antes do commit. Uma alteração posterior exige outra aprovação. Isso também vale para dados de apoio, formatação e limpeza de comentários.
+
+O `AGENTS.md` e a skill `validar-testes` orientam essa revisão. Uma execução verde não substitui o consentimento humano. Não desabilite o hook ou afrouxe uma expectativa para liberar o commit.
+
 ## Escreva um teste HTTP isolado
 
 ```js

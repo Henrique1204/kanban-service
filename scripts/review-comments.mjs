@@ -3,6 +3,7 @@ import { lstatSync, readFileSync, writeFileSync } from 'node:fs';
 import { relative, resolve, sep } from 'node:path';
 
 const markers = [
+  [/^\.husky\/pre-commit$/, '#'],
   [/\.css$/, '/\\*'],
   [/\.(?:[cm]?[jt]sx?)$/, '//'],
   [/\.sql$/, '--'],

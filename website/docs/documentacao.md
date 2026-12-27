@@ -43,6 +43,8 @@ Crie `website/docs/assunto.md`, inclua o ID `assunto` na barra lateral e vincule
 
 ## O que permanece depois da revisão
 
+Antes de limpar notas em testes, siga a [política de aprovação humana](./testes.md#quando-o-teste-falhar). Se um teste protegido não tiver autorização, faça a limpeza seletiva apenas nos outros arquivos. Apresente qualquer alteração de teste para nova aprovação antes do commit.
+
 A skill `comentar-para-revisao` orienta a criação de notas com `@revisao:` nos pontos que exigem contexto. Os comentários permanentes continuam explicando restrições duradouras. O guia guarda as decisões e os exemplos de integração.
 
 Use `npm run review:list` durante a revisão. Na aprovação do código ou antes de um commit solicitado ao agente, remova as notas com `npm run review:clean`. Para aprovação parcial, use `npm run review:clean -- src/server.ts`. Verifique o diff e rode os testes novamente. O comando age na cópia de trabalho. Um commit manual usa o índice do Git, então prepare as alterações depois da limpeza.

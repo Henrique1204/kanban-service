@@ -1,0 +1,10 @@
+set -eu
+snapshot=$(mktemp -d .husky/_/staged.XXXXXXXX)
+trap 'rm -rf -- "$snapshot"' EXIT
+git checkout-index --all --prefix="$snapshot/"
+
+if [ -f "$snapshot/scripts/related-tests.mjs" ]; then
+  node "$snapshot/scripts/related-tests.mjs" "$snapshot"
+else
+  node scripts/related-tests.mjs "$snapshot"
+fi

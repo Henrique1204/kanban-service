@@ -230,6 +230,12 @@ O formatador padroniza a apresentação do código. O linter procura padrões pr
 
 O benefício para produção é indireto. O Biome ajuda a detectar problemas antes da entrega. Ele não roda a cada requisição.
 
+### Husky e validação antes do commit
+
+Um comando de teste manual pode ser esquecido ou validar uma correção que ainda está fora do commit. Escolhemos o Husky para versionar o hook junto da API e ativá-lo durante a instalação local. O Git já oferece hooks, mas cada clone precisaria configurar o caminho por conta própria.
+
+O hook copia o índice e roda os testes afetados. Isso reduz a espera local, mas a análise de imports pode não detectar dependências dinâmicas. O [GitHub Actions](./testes.md#github-actions) executa a suíte completa com PostgreSQL em cada PR. A aprovação de mudanças nos testes continua sendo uma decisão humana. Veja [como conferir o hook e investigar falhas](./testes.md#husky-antes-do-commit).
+
 ### Testes nativos do Node
 
 `node:test` organiza os cenários, `assert` compara o resultado com o esperado e `fetch` chama a aplicação por HTTP. Assim podemos testar, por exemplo, se uma rota local desaparece em produção. Testar só a função da rota deixaria de verificar onde ela foi registrada.
@@ -259,7 +265,7 @@ As entidades usarão UUID v4 gerado no PostgreSQL, instantes em UTC, auditoria e
 ## Decisões adiadas
 
 - **Modelagem e autenticação.** Ainda precisamos definir identidade, propriedade e autorização de acesso a cada quadro antes de expor dados reais.
-- **CI/CD e observabilidade externa.** Os comandos locais e os logs JSON estão disponíveis. Não há envio automático para Grafana, Loki ou Databricks neste serviço.
+- **Publicação e observabilidade externa.** O workflow de testes não publica a API. Não há envio automático para Grafana, Loki ou Databricks neste serviço.
 - **Correções da imagem.** O scan está configurado. A triagem de atualizações do sistema base permanece separada. Um alerta não constitui uma exceção aprovada.
 
 Ao mudar uma decisão, identifique o problema, a nova escolha, a consequência para consumidores existentes e o teste que demonstra a mudança. Preserve o motivo da escolha anterior quando ele explicar uma restrição atual.

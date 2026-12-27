@@ -10,3 +10,18 @@ valores padrão e motivos registrados nas decisões.
 
 Confira os exemplos afetados contra a implementação. Quando alterar o
 Docusaurus, execute `npm run docs:build` e informe se a validação falhar.
+
+## Testes e aprovação humana
+
+Use a skill `validar-testes` ao criar, executar, investigar ou revisar testes
+e antes de um commit. Não altere um teste que falhou ou um teste já aprovado
+sem autorização humana explícita e específica antes da edição. Na dúvida,
+trate testes existentes como aprovados. Isso inclui remoção, formatação,
+fixtures, snapshots, expectativas e mudanças na seleção ou execução.
+
+Preserve a falha, explique o resultado esperado e o observado e investigue
+a implementação. Se precisar mudar o teste, apresente a proposta e aguarde
+autorização. Depois, apresente o diff para nova aprovação humana antes de
+commitar. Cada alteração posterior exige nova aprovação. Um pedido genérico
+de commit não concede essa autorização. Não contorne o hook nem reduza a
+cobertura para passar. A regra prevalece sobre limpeza e formatação automáticas.
