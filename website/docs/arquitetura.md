@@ -25,12 +25,12 @@ O Node 24 executa o serviço. TypeScript verifica os limites entre módulos e Ex
 `tsconfig.json` usa `strict`, `NodeNext`, alvo ES2023 e `noEmitOnError`. O modo `erasableSyntaxOnly` mantém o código compatível com a remoção nativa de tipos. Isso permite ao executor de migrations usar imports relativos com `.ts`. Mantenha aliases fora do caminho executado diretamente pelo Node sem `tsx`.
 
 ```sh
-npm run dev
+pnpm run dev:local
 # Em outro terminal, valide a saída de produção
-npm run build
+pnpm run build
 ```
 
-`tsc` converte os imports relativos com `rewriteRelativeImportExtensions`. Os caminhos de `@core/*` e `@modules/*` informam o TypeScript sobre a estrutura de pastas, mas o JavaScript compilado ainda precisa de caminhos válidos. `tsc-alias --resolve-full-paths` reescreve esses aliases para imports relativos com extensão. Pare o servidor de desenvolvimento antes de executar `npm start` na mesma porta.
+`tsc` converte os imports relativos com `rewriteRelativeImportExtensions`. Os caminhos de `@core/*` e `@modules/*` informam o TypeScript sobre a estrutura de pastas, mas o JavaScript compilado ainda precisa de caminhos válidos. `tsc-alias --resolve-full-paths` reescreve esses aliases para imports relativos com extensão. Pare o servidor de desenvolvimento antes de executar `pnpm run start` na mesma porta.
 
 Os pacotes `@types/node`, `@types/express`, `@types/pg` e `@types/swagger-ui-express` descrevem as APIs para o compilador. Mantenha-os no ambiente de build e confira a compatibilidade com cada biblioteca ao atualizar uma versão principal.
 

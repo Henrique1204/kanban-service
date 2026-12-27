@@ -24,6 +24,11 @@ export default {
     },
     {
       type: 'category',
+      label: 'Modelagem',
+      items: ['modelagem/modelo-de-dados'],
+    },
+    {
+      type: 'category',
       label: 'Persistência',
       collapsed: false,
       items: ['banco', 'migrations', 'entidades'],

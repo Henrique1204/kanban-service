@@ -2,10 +2,14 @@
 
 ## Guia técnico e revisão
 
-Execute `npm run docs:setup` uma vez e `npm run docs:dev` para abrir o
-[guia local](http://127.0.0.1:3100/). Use `npm run docs:build` para gerar o
+Execute `pnpm run docs:setup` uma vez e `pnpm run docs:dev` para abrir o
+[guia local](http://127.0.0.1:3100/). Use `pnpm run docs:build` para gerar o
 site estático em `website/build`. Consulte também o
 [registro de decisões](website/docs/decisoes.md).
+
+A aba [Modelagem](http://127.0.0.1:3100/modelagem) mostra o primeiro quadro
+e a proposta de acesso futuro. Os [diagramas Mermaid](website/docs/modelagem/modelo-de-dados.md)
+são mantidos no Markdown pelo Codex. O SVG inicial é uma referência histórica.
 
 O setup local instala o [Husky](website/docs/testes.md). Antes de cada
 commit da API, o Git roda os testes alterados e relacionados ao índice.
@@ -22,44 +26,59 @@ as mudanças de escopo e as pendências. A busca sempre exclui o chat atual
 e outros repositórios, inclusive o projeto pai do Kanban.
 
 A [skill de revisão](.agents/skills/comentar-para-revisao/SKILL.md) orienta
-as entregas com notas temporárias. Liste os arquivos com `npm run review:list`.
-Após aprovação integral, execute `npm run review:clean` antes de preparar o
-commit. Para limpar somente um arquivo, use `npm run review:clean -- src/App.ts`.
+as entregas com notas temporárias. Liste os arquivos com `pnpm run review:list`.
+Após aprovação integral, execute `pnpm run review:clean` antes de preparar o
+commit. Para limpar somente um arquivo, use `pnpm run review:clean src/App.ts`.
 A limpeza não altera o índice do Git. Confira o diff antes de adicioná-lo.
 
 Serviço HTTP do Kanban. A rota `GET /api/health` só é registrada com
-`npm run dev` (opção `--local-env`) e `NODE_ENV=development`. Em produção,
-testes e na inicialização padrão com `npm start`, a rota retorna 404.
+`pnpm run dev` (opção `--local-env`) e `NODE_ENV=development`. Em produção,
+testes e na inicialização padrão com `pnpm run start`, a rota retorna 404.
 
-Com Node.js 24, execute `npm run setup` e `npm run dev` para desenvolver com recarga
-automática. Execute `npm test` para verificar o contrato HTTP e `npm run build`
-para validar os tipos e compilar. Use `npm start` após o build para iniciar
+Com Node.js 24 e Docker Compose, execute na raiz do serviço, sem o frontend:
+
+```sh
+pnpm run setup:dev
+pnpm run dev
+```
+
+`pnpm run setup` é um atalho para `setup:dev`. O setup instala dependências,
+prepara os segredos locais e aplica as migrations no PostgreSQL do Compose.
+O comando `dev` inicia a API com recarga em http://127.0.0.1:3001.
+Use `pnpm run down` para parar sem apagar os dados. No projeto pai, use
+`pnpm setup:dev` e `pnpm dev` para trabalhar com o frontend e um banco
+separado. Para rodar os dois ao mesmo tempo, defina `KANBAN_API_DEV_PORT=3002`
+no serviço. Veja os [ambientes de desenvolvimento](website/docs/docker.md).
+
+Sem Docker, use `pnpm install --frozen-lockfile` ou `pnpm run setup:local` para também migrar o banco
+de desenvolvimento indicado por `DATABASE_URL`. Execute `pnpm run dev:local`
+para iniciar o Node em watch na máquina. Execute `pnpm run test` para verificar o contrato HTTP e `pnpm run build`
+para validar os tipos e compilar. Use `pnpm run start` após o build para iniciar
 o serviço compilado na porta 3001. A variável `PORT` permite
 alterar a porta fora do Docker Compose.
 
 ## Segurança das dependências
 
-Use npm com suporte a `min-release-age` (validado com npm 11.19.1).
-O `.npmrc` exige sete dias para novas resoluções e salva versões exatas.
-Mantenha credenciais fora desse arquivo versionado. O Docker o monta somente
-durante a instalação. `npm run setup` executa `npm ci` e falha se o lockfile
+Use Node.js 24 e pnpm 12.16.1.
+O `pnpm-workspace.yaml` exige sete dias para novas resoluções e salva versões exatas.
+Mantenha credenciais fora desse arquivo versionado. O Docker o copia junto do manifesto. `pnpm run setup` executa `pnpm install --frozen-lockfile` e falha se o lockfile
 for incompatível com o manifesto.
 
 Antes de trocar uma versão, siga a skill
 [gerenciar-vulnerabilidades](.agents/skills/gerenciar-vulnerabilidades/SKILL.md).
-Execute `npm run security:age` para comparar as versões diretas com o lockfile
+Execute `pnpm run security:age` para comparar as versões diretas com o lockfile
 e conferir as datas de todas as versões resolvidas no registro público npm.
 O comando requer rede e falha se não puder confirmar uma data. Use também
-`npm audit --package-lock-only` para verificar os avisos conhecidos.
+`pnpm audit` para verificar os avisos conhecidos.
 
 Exceções de segurança exigem justificativa documentada e revalidação em
 um mês de calendário. A skill detalha o tratamento dos ignores do Trivy.
 
 ### Trivy local
 
-Com Docker em execução, rode `npm run security` na pasta da API para analisar
+Com Docker em execução, rode `pnpm run security` na pasta da API para analisar
 o projeto e reconstruir e verificar a imagem de produção. Para separar as
-análises, use `npm run security:fs` ou `npm run security:image`.
+análises, use `pnpm run security:fs` ou `pnpm run security:image`.
 
 O primeiro comando parcial examina o lockfile, incluindo dependências de
 desenvolvimento, configurações e segredos. Ignora `.git`, `node_modules` e
@@ -88,25 +107,25 @@ aplica o filtro. Revise manualmente a qualidade da justificativa.
 Execute os comandos na pasta da API. O Biome usa a configuração local
 de `biome.json`, independente do frontend.
 
-- `npm run check` aplica correções seguras de lint, organiza imports e formata.
-- `npm run format` aplica somente a formatação.
-- `npm exec -- biome ci` verifica o código sem alterar arquivos.
+- `pnpm run check` aplica correções seguras de lint, organiza imports e formata.
+- `pnpm run format` aplica somente a formatação.
+- `pnpm exec biome ci` verifica o código sem alterar arquivos.
 
 ## Documentação interativa
 
-Com `npm run dev` e `NODE_ENV=development`, abra
+Com `pnpm run dev` e `NODE_ENV=development`, abra
 [Swagger UI](http://localhost:3001/api/docs/) ou o
 [contrato OpenAPI 3.1](http://localhost:3001/api/docs/openapi.json).
 Ajuste a porta se necessário. Use **Try it out** em `GET /api/health`.
 O schema `CreateBoard` vem do Zod e ainda não possui uma operação HTTP.
 Os exemplos de erros reutilizáveis ficam em `components.responses` no JSON.
 
-A interface, seus arquivos e o contrato ficam indisponíveis com `npm start`,
+A interface, seus arquivos e o contrato ficam indisponíveis com `pnpm run start`,
 em testes e em produção. A validação externa do Swagger UI fica desativada.
 
 ## Configuração local
 
-Para personalizar `npm run dev`, copie `.env.example` para `.env` na raiz da
+Para personalizar `pnpm run dev:local`, copie `.env.example` para `.env` na raiz da
 API. O Node.js lê o arquivo com `parseEnv` sem importar suas chaves para
 `process.env`. Variáveis do processo têm prioridade. A API aceita
 `PORT` (1 a 65535, padrão 3001) e `NODE_ENV` (development, test ou production,
@@ -145,23 +164,25 @@ const board = await withTransaction(pool, async (client) => {
 
 Em um volume vazio, o PostgreSQL executa `database/init/001_setup.sql`
 para criar o banco e o usuário da aplicação. A cada partida do container
-da API em desenvolvimento, `npm run db:migrate` aplica os arquivos SQL
+da API em desenvolvimento, `pnpm run db:migrate` aplica os arquivos SQL
 pendentes de `database/migrations` em ordem alfabética. A primeira migration
 restringe a criação de objetos no schema público. Adicione novos arquivos
-numerados, como `002_create_boards.sql`. Não edite arquivos já aplicados.
+numerados a partir de `006`. Não edite arquivos já aplicados.
+As migrations 003 a 005 criam as seis tabelas do primeiro quadro e carregam
+a [paleta inicial de etiquetas](website/docs/migrations.md). Não há quadro de exemplo.
 
 O executor usa um bloqueio transacional e registra nome, SHA-256 e data em
 `public.schema_migrations`. Uma falha reverte o lote e impede a API de iniciar.
 Use apenas instruções compatíveis com transações, sem BEGIN ou COMMIT próprios.
 Para execução manual, forneça `DATABASE_URL` no ambiente e execute
-`npm run db:migrate` na pasta da API ou `node dist/database/migrate.js` na
+`pnpm run db:migrate` na pasta da API ou `node dist/database/migrate.js` na
 imagem de produção. O teste de migrations requer um banco vazio e descartável
 em `TEST_MIGRATION_DATABASE_URL`, pois cria tabelas de teste.
 
 O servidor verifica a conexão antes de abrir a porta HTTP e libera o pool
 após concluir as requisições. Passe o pool aos repositórios pelo construtor
 e use SQL parametrizado, como `pool.query('SELECT $1::text AS name', [name])`.
-Defina `TEST_DATABASE_URL` para um banco de teste isolado ao executar `npm test`
+Defina `TEST_DATABASE_URL` para um banco de teste isolado ao executar `pnpm run test`
 para incluir a consulta de integração. Os testes não usam o banco da aplicação.
 
 ## Limite de requisições
@@ -179,7 +200,7 @@ clientes do mesmo proxy compartilham o limite. O Nginx do frontend substitui
 configure a identificação do IP real nessa borda antes do deploy. Restrinja
 o acesso direto à API aos proxies autorizados.
 
-`npm start` usa as variáveis do processo. Em produção, defina
+`pnpm run start` usa as variáveis do processo. Em produção, defina
 `NODE_ENV=production`, como na imagem Docker. Mantenha segredos no gerenciador
 do ambiente de execução. Nunca os inclua no exemplo, no frontend, em argumentos
 de build ou nos logs. O Compose mantém a porta interna 3001.
@@ -242,7 +263,7 @@ Para ordenação cronológica, use `created_at`.
 
 As conexões da API usam UTC. Para registrar instantes nas tabelas de negócio,
 inclua as colunas abaixo e associe o gatilho da migration `002_audit_timestamps.sql`
-à tabela na mesma migration que a cria. Exemplo para uma futura tabela de quadros:
+à tabela na mesma migration que a cria. Exemplo para a tabela de quadros:
 
 ```sql
 ALTER TABLE boards
@@ -314,7 +335,7 @@ e uma lista `error.issues` com o caminho (`path`) e a mensagem (`message`) de ca
 
 ## Logs
 
-`npm run dev` usa Pino com saída legível em desenvolvimento. `npm start`
+`pnpm run dev` usa Pino com saída legível em desenvolvimento. `pnpm run start`
 escreve JSON na saída padrão. Para localizar uma requisição, procure o valor
 do cabeçalho de resposta `X-Request-Id` no campo `requestId`.
 

@@ -1,21 +1,24 @@
-FROM node:24-bookworm-slim AS development
+FROM node:24-bookworm-slim AS base
+RUN corepack enable pnpm && corepack install -g pnpm@12.16.1
+
+FROM base AS development
 WORKDIR /app
-COPY package.json package-lock.json ./
-RUN --mount=type=bind,source=.npmrc,target=/app/.npmrc npm ci
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
 COPY tsconfig.json ./
 COPY database/migrations ./database/migrations
 COPY src ./src
-CMD ["npm", "run", "dev"]
+CMD ["pnpm", "run", "dev:local"]
 
 FROM development AS build
-RUN npm run build
+RUN pnpm run build
 
-FROM node:24-bookworm-slim AS production
+FROM base AS production
 WORKDIR /app
 ENV NODE_ENV=production
 
-COPY package.json package-lock.json ./
-RUN --mount=type=bind,source=.npmrc,target=/app/.npmrc npm ci --omit=dev
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile --prod
 
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/database/migrations ./database/migrations

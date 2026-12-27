@@ -6,6 +6,9 @@ import { migrate } from './migrations.ts';
 const logger = createLogger();
 
 async function run() {
+  if (process.argv.includes('--local-env') && env.NODE_ENV === 'production') {
+    throw new Error('Use o migrador de produção em vez do setup local.');
+  }
   const pool = await connectDatabase(env, logger);
   if (!pool) throw new Error('DATABASE_URL ausente');
   try {

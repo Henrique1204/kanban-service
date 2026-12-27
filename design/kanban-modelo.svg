@@ -1,0 +1,218 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1550" height="1070" viewBox="0 0 1550 1070">
+  <title>Kanban · Modelo de dados proposto</title>
+  <rect x="0" y="0" width="1550" height="1070" rx="0" fill="#f4f7fb" />
+  <text x="54" y="52" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#3262b4" font-weight="700" text-anchor="start">KANBAN     /     MODELO DE DADOS                                      PROPOSTA  01</text>
+  <text x="54" y="107" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="40" fill="#132947" font-weight="700" text-anchor="start">Quadros, colunas e cartões</text>
+  <text x="54" y="145" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="19" fill="#233751" font-weight="400" text-anchor="start">Um quadro inicial. Novos quadros usam a mesma estrutura. Identidade e acesso ficam para uma etapa futura.</text>
+  <text x="54" y="193" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#165a76" font-weight="700" text-anchor="start">01    /    ORGANIZAÇÃO DO QUADRO</text>
+  <text x="54" y="710" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#734ba3" font-weight="700" text-anchor="start">02    /    IDENTIDADE E ACESSO FUTUROS</text>
+  <g id="Board">
+    <rect x="54" y="224" width="302" height="137" rx="14" fill="#dfe6ef" />
+    <rect x="54" y="220" width="302" height="137" rx="14" fill="white" />
+    <rect x="54" y="220" width="302" height="54" rx="13" fill="#145978" />
+    <rect x="54" y="255" width="302" height="19" rx="0" fill="#145978" />
+    <text x="71" y="255" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="23" fill="white" font-weight="650" text-anchor="start">Board</text>
+    <rect x="68" y="287" width="31" height="21" rx="5" fill="#d6f5ee" />
+    <text x="83" y="303" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#146557" font-weight="700" text-anchor="middle">PK</text>
+    <text x="107" y="303" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">id</text>
+    <text x="339" y="303" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">UUID</text>
+    <path d="M69 316h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <text x="107" y="339" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">name</text>
+    <text x="339" y="339" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">String</text>
+  </g>
+  <g id="Column">
+    <rect x="434" y="224" width="302" height="209" rx="14" fill="#dfe6ef" />
+    <rect x="434" y="220" width="302" height="209" rx="14" fill="white" />
+    <rect x="434" y="220" width="302" height="54" rx="13" fill="#145978" />
+    <rect x="434" y="255" width="302" height="19" rx="0" fill="#145978" />
+    <text x="451" y="255" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="23" fill="white" font-weight="650" text-anchor="start">Column</text>
+    <rect x="448" y="287" width="31" height="21" rx="5" fill="#d6f5ee" />
+    <text x="463" y="303" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#146557" font-weight="700" text-anchor="middle">PK</text>
+    <text x="487" y="303" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">id</text>
+    <text x="719" y="303" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">UUID</text>
+    <path d="M449 316h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <rect x="448" y="323" width="31" height="21" rx="5" fill="#e5edff" />
+    <text x="463" y="339" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#315da2" font-weight="700" text-anchor="middle">FK</text>
+    <text x="487" y="339" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">boardId</text>
+    <text x="719" y="339" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">UUID</text>
+    <path d="M449 352h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <text x="487" y="375" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">name</text>
+    <text x="719" y="375" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">String</text>
+    <path d="M449 388h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <text x="487" y="411" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">position</text>
+    <text x="719" y="411" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">Integer</text>
+  </g>
+  <g id="Card">
+    <rect x="814" y="224" width="302" height="389" rx="14" fill="#dfe6ef" />
+    <rect x="814" y="220" width="302" height="389" rx="14" fill="white" />
+    <rect x="814" y="220" width="302" height="54" rx="13" fill="#145978" />
+    <rect x="814" y="255" width="302" height="19" rx="0" fill="#145978" />
+    <text x="831" y="255" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="23" fill="white" font-weight="650" text-anchor="start">Card</text>
+    <rect x="828" y="287" width="31" height="21" rx="5" fill="#d6f5ee" />
+    <text x="843" y="303" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#146557" font-weight="700" text-anchor="middle">PK</text>
+    <text x="867" y="303" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">id</text>
+    <text x="1099" y="303" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">UUID</text>
+    <path d="M829 316h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <rect x="828" y="323" width="31" height="21" rx="5" fill="#e5edff" />
+    <text x="843" y="339" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#315da2" font-weight="700" text-anchor="middle">FK</text>
+    <text x="867" y="339" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">columnId</text>
+    <text x="1099" y="339" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">UUID</text>
+    <path d="M829 352h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <text x="867" y="375" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">title</text>
+    <text x="1099" y="375" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">String</text>
+    <path d="M829 388h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <text x="867" y="411" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">description</text>
+    <text x="1099" y="411" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">String?</text>
+    <path d="M829 424h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <text x="867" y="447" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">position</text>
+    <text x="1099" y="447" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">Integer</text>
+    <path d="M829 460h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <text x="867" y="483" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">createdAt</text>
+    <text x="1099" y="483" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">Instant</text>
+    <path d="M829 496h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <text x="867" y="519" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">dueDate</text>
+    <text x="1099" y="519" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">Date?</text>
+    <path d="M829 532h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <text x="867" y="555" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">closedAt</text>
+    <text x="1099" y="555" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">Instant?</text>
+    <path d="M829 568h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <rect x="828" y="575" width="31" height="21" rx="5" fill="#e5edff" />
+    <text x="843" y="591" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#315da2" font-weight="700" text-anchor="middle">FK</text>
+    <text x="867" y="591" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">authorId</text>
+    <text x="1099" y="591" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">UUID?</text>
+  </g>
+  <g id="CardTag">
+    <rect x="1194" y="224" width="302" height="137" rx="14" fill="#dfe6ef" />
+    <rect x="1194" y="220" width="302" height="137" rx="14" fill="white" />
+    <rect x="1194" y="220" width="302" height="54" rx="13" fill="#24665f" />
+    <rect x="1194" y="255" width="302" height="19" rx="0" fill="#24665f" />
+    <text x="1211" y="255" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="23" fill="white" font-weight="650" text-anchor="start">CardTag</text>
+    <rect x="1208" y="287" width="31" height="21" rx="5" fill="#e5edff" />
+    <text x="1223" y="303" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#315da2" font-weight="700" text-anchor="middle">FK</text>
+    <text x="1247" y="303" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">cardId</text>
+    <text x="1479" y="303" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">UUID</text>
+    <path d="M1209 316h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <rect x="1208" y="323" width="31" height="21" rx="5" fill="#e5edff" />
+    <text x="1223" y="339" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#315da2" font-weight="700" text-anchor="middle">FK</text>
+    <text x="1247" y="339" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">tagId</text>
+    <text x="1479" y="339" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">UUID</text>
+  </g>
+  <g id="Tag">
+    <rect x="1194" y="470" width="302" height="173" rx="14" fill="#dfe6ef" />
+    <rect x="1194" y="466" width="302" height="173" rx="14" fill="white" />
+    <rect x="1194" y="466" width="302" height="54" rx="13" fill="#24665f" />
+    <rect x="1194" y="501" width="302" height="19" rx="0" fill="#24665f" />
+    <text x="1211" y="501" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="23" fill="white" font-weight="650" text-anchor="start">Tag</text>
+    <rect x="1208" y="533" width="31" height="21" rx="5" fill="#d6f5ee" />
+    <text x="1223" y="549" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#146557" font-weight="700" text-anchor="middle">PK</text>
+    <text x="1247" y="549" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">id</text>
+    <text x="1479" y="549" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">UUID</text>
+    <path d="M1209 562h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <rect x="1208" y="569" width="31" height="21" rx="5" fill="#e5edff" />
+    <text x="1223" y="585" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#315da2" font-weight="700" text-anchor="middle">FK</text>
+    <text x="1247" y="585" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">boardId</text>
+    <text x="1479" y="585" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">UUID</text>
+    <path d="M1209 598h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <text x="1247" y="621" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">name</text>
+    <text x="1479" y="621" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">String</text>
+  </g>
+  <g id="BoardMember">
+    <rect x="54" y="746" width="302" height="173" rx="14" fill="#dfe6ef" />
+    <rect x="54" y="742" width="302" height="173" rx="14" fill="white" />
+    <rect x="54" y="742" width="302" height="54" rx="13" fill="#65438d" />
+    <rect x="54" y="777" width="302" height="19" rx="0" fill="#65438d" />
+    <text x="71" y="777" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="23" fill="white" font-weight="650" text-anchor="start">BoardMember</text>
+    <rect x="68" y="809" width="31" height="21" rx="5" fill="#e5edff" />
+    <text x="83" y="825" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#315da2" font-weight="700" text-anchor="middle">FK</text>
+    <text x="107" y="825" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">boardId</text>
+    <text x="339" y="825" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">UUID</text>
+    <path d="M69 838h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <rect x="68" y="845" width="31" height="21" rx="5" fill="#e5edff" />
+    <text x="83" y="861" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#315da2" font-weight="700" text-anchor="middle">FK</text>
+    <text x="107" y="861" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">userId</text>
+    <text x="339" y="861" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">UUID</text>
+    <path d="M69 874h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <text x="107" y="897" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">role</text>
+    <text x="339" y="897" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">String</text>
+  </g>
+  <g id="User">
+    <rect x="434" y="746" width="302" height="173" rx="14" fill="#dfe6ef" />
+    <rect x="434" y="742" width="302" height="173" rx="14" fill="white" />
+    <rect x="434" y="742" width="302" height="54" rx="13" fill="#65438d" />
+    <rect x="434" y="777" width="302" height="19" rx="0" fill="#65438d" />
+    <text x="451" y="777" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="23" fill="white" font-weight="650" text-anchor="start">User</text>
+    <rect x="448" y="809" width="31" height="21" rx="5" fill="#d6f5ee" />
+    <text x="463" y="825" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#146557" font-weight="700" text-anchor="middle">PK</text>
+    <text x="487" y="825" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">id</text>
+    <text x="719" y="825" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">UUID</text>
+    <path d="M449 838h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <text x="487" y="861" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">name</text>
+    <text x="719" y="861" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">String</text>
+    <path d="M449 874h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <text x="487" y="897" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">position</text>
+    <text x="719" y="897" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">Integer</text>
+  </g>
+  <g id="UserAccess">
+    <rect x="814" y="746" width="302" height="209" rx="14" fill="#dfe6ef" />
+    <rect x="814" y="742" width="302" height="209" rx="14" fill="white" />
+    <rect x="814" y="742" width="302" height="54" rx="13" fill="#65438d" />
+    <rect x="814" y="777" width="302" height="19" rx="0" fill="#65438d" />
+    <text x="831" y="777" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="23" fill="white" font-weight="650" text-anchor="start">UserAccess</text>
+    <rect x="828" y="809" width="31" height="21" rx="5" fill="#d6f5ee" />
+    <text x="843" y="825" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#146557" font-weight="700" text-anchor="middle">PK</text>
+    <text x="867" y="825" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">id</text>
+    <text x="1099" y="825" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">UUID</text>
+    <path d="M829 838h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <rect x="828" y="845" width="31" height="21" rx="5" fill="#e5edff" />
+    <text x="843" y="861" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#315da2" font-weight="700" text-anchor="middle">FK</text>
+    <text x="867" y="861" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">userId</text>
+    <text x="1099" y="861" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">UUID</text>
+    <path d="M829 874h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <text x="867" y="897" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">email</text>
+    <text x="1099" y="897" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">String</text>
+    <path d="M829 910h272" stroke="#eef2f6" stroke-width="2" fill="none" stroke-dasharray="none" />
+    <text x="867" y="933" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#152d47" font-weight="550" text-anchor="start">passwordHash</text>
+    <text x="1099" y="933" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#536984" font-weight="400" text-anchor="end">String</text>
+  </g>
+  <path d="M356 300h78" stroke="#61738e" stroke-width="2" fill="none" stroke-dasharray="none" />
+  <text x="362" y="291" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#61738e" font-weight="700" text-anchor="start">1</text>
+  <text x="428" y="291" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#61738e" font-weight="700" text-anchor="end">0..*</text>
+  <path d="M736 300h78" stroke="#61738e" stroke-width="2" fill="none" stroke-dasharray="none" />
+  <text x="742" y="291" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#61738e" font-weight="700" text-anchor="start">1</text>
+  <text x="808" y="291" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#61738e" font-weight="700" text-anchor="end">0..*</text>
+  <path d="M1116 300h78" stroke="#61738e" stroke-width="2" fill="none" stroke-dasharray="none" />
+  <text x="1122" y="291" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#61738e" font-weight="700" text-anchor="start">1</text>
+  <text x="1188" y="291" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#61738e" font-weight="700" text-anchor="end">0..*</text>
+  <path d="M356 826h78" stroke="#65438d" stroke-width="2" fill="none" stroke-dasharray="none" />
+  <text x="362" y="817" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#65438d" font-weight="700" text-anchor="start">0..*</text>
+  <text x="428" y="817" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#65438d" font-weight="700" text-anchor="end">1</text>
+  <path d="M736 826h78" stroke="#65438d" stroke-width="2" fill="none" stroke-dasharray="none" />
+  <text x="742" y="817" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#65438d" font-weight="700" text-anchor="start">1</text>
+  <text x="808" y="817" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#65438d" font-weight="700" text-anchor="end">0..1</text>
+  <path d="M1345 357V466" stroke="#61738e" stroke-width="2" fill="none" stroke-dasharray="none" />
+  <text x="1356" y="380" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#233751" font-weight="400" text-anchor="start">0..*</text>
+  <text x="1356" y="457" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#233751" font-weight="400" text-anchor="start">1</text>
+  <path d="M100 357V742" stroke="#65438d" stroke-width="2" fill="none" stroke-dasharray="6 6" />
+  <text x="110" y="381" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#65438d" font-weight="400" text-anchor="start">1</text>
+  <text x="110" y="730" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#65438d" font-weight="400" text-anchor="start">0..*</text>
+  <path d="M965 609V668H585V742" stroke="#65438d" stroke-width="2" fill="none" stroke-dasharray="6 6" />
+  <text x="975" y="634" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#65438d" font-weight="400" text-anchor="start">0..*</text>
+  <text x="595" y="732" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#65438d" font-weight="400" text-anchor="start">0..1</text>
+  <text x="750" y="659" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#65438d" font-weight="600" text-anchor="start">autoria</text>
+  <path d="M270 357V641H1220V639" stroke="#24665f" stroke-width="2" fill="none" stroke-dasharray="none" />
+  <text x="281" y="379" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#233751" font-weight="400" text-anchor="start">1</text>
+  <text x="1232" y="655" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#233751" font-weight="400" text-anchor="start">0..*</text>
+  <text x="330" y="631" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#24665f" font-weight="600" text-anchor="start">etiquetas por quadro</text>
+  <text x="314" y="477" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#285778" font-weight="700" text-anchor="start">REGRAS PROPOSTAS</text>
+  <text x="314" y="512" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#233751" font-weight="400" text-anchor="start">Cada cartão pertence a uma coluna.</text>
+  <text x="314" y="545" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#233751" font-weight="400" text-anchor="start">A posição determina a ordem dentro dela.</text>
+  <text x="314" y="578" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#233751" font-weight="400" text-anchor="start">Uma etiqueta só vale no próprio quadro.</text>
+  <text x="1194" y="766" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#65438d" font-weight="700" text-anchor="start">A VALIDAR</text>
+  <text x="1194" y="804" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#233751" font-weight="400" text-anchor="start">Um ou vários responsáveis?</text>
+  <text x="1194" y="838" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#233751" font-weight="400" text-anchor="start">Posição global ou por quadro?</text>
+  <text x="1194" y="872" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#233751" font-weight="400" text-anchor="start">Entrega com data ou horário?</text>
+  <text x="1194" y="906" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#233751" font-weight="400" text-anchor="start">Posições começam em 0 ou 1?</text>
+  <path d="M54 982H1496" stroke="#dbe3ee" stroke-width="2" fill="none" stroke-dasharray="none" />
+  <text x="54" y="1019" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#38506f" font-weight="600" text-anchor="start">PK   Chave primária       FK   Chave estrangeira       ?   Opcional       1   Exatamente um       0..1   Até um       0..*   Zero ou vários</text>
+  <text x="54" y="1050" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#233751" font-weight="400" text-anchor="start">Pares únicos: CardTag (cardId, tagId) e BoardMember (boardId, userId). UserAccess.userId e email também são únicos.</text>
+</svg>

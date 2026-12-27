@@ -5,28 +5,28 @@
 A API usa `node:test`, `node:assert/strict` e `fetch` do Node. Eles permitem validar o HTTP real sem um servidor externo ou um framework de simulação. `tsx` resolve o TypeScript e os aliases nas suítes em `tests/*.test.mjs`.
 
 ```sh
-npm run check
-npm exec -- biome ci
-npm run build
-npm test
+pnpm run check
+pnpm exec biome ci
+pnpm run build
+pnpm run test
 ```
 
-`npm run check` altera arquivos com correções seguras, formatação e organização de imports. Use `npm run format` para formatar somente. `biome ci` é a opção de leitura. O compilador detecta erros de tipos que o executor de testes pode não perceber. `biome.json` define espaços, aspas simples e as regras recomendadas. Artefatos gerados e lockfiles ficam fora da formatação.
+`pnpm run check` altera arquivos com correções seguras, formatação e organização de imports. Use `pnpm run format` para formatar somente. `biome ci` é a opção de leitura. O compilador detecta erros de tipos que o executor de testes pode não perceber. `biome.json` define espaços, aspas simples e as regras recomendadas. Artefatos gerados e lockfiles ficam fora da formatação.
 
 ## Husky antes do commit
 
-Imagine que você preparou uma alteração com `git add`, encontrou uma falha e corrigiu o arquivo no editor. O `npm test` normal enxerga a correção. Se você esquecer de prepará-la, a versão que entraria no commit continua com o erro.
+Imagine que você preparou uma alteração com `git add`, encontrou uma falha e corrigiu o arquivo no editor. O `pnpm run test` normal enxerga a correção. Se você esquecer de prepará-la, a versão que entraria no commit continua com o erro.
 
 O [Husky](https://typicode.github.io/husky/get-started.html) configura o Git para executar scripts versionados pela equipe. No Kanban, o [pre-commit](https://git-scm.com/docs/githooks#_pre_commit) usa `git checkout-index` para copiar os arquivos preparados para uma pasta temporária dentro de `.husky/_`. O seletor em `scripts/related-tests.mjs` consulta `git diff --cached` e percorre os imports dos testes nessa cópia com o resolvedor do TypeScript. Uma falha na preparação ou nos testes bloqueia o commit. O índice e as edições locais permanecem intactos.
 
 - Alterar só um guia dispensa a execução. Um teste editado entra diretamente na seleção.
 - Alterar um módulo seleciona todos os testes que o importam direta ou indiretamente, inclusive por aliases. Uma mudança em `BoardSchema.ts` também alcança os testes da documentação OpenAPI.
 - A lista `extra` registra dependências que não aparecem em imports, como a fixture de encerramento e scripts executados em processos filhos. Atualize essa lista ao criar dependências desse tipo. Caminhos calculados em tempo de execução podem escapar da seleção.
-- Mudanças no manifesto, lockfile, configuração npm ou TypeScript, hook ou seletor afetam a suíte inteira. A cópia usa as dependências instaladas localmente. Depois de alterar versões, atualize a instalação.
+- Mudanças no manifesto, lockfile, configuração pnpm ou TypeScript, hook ou seletor afetam a suíte inteira. A cópia usa as dependências instaladas localmente. Depois de alterar versões, atualize a instalação.
 
 ### Confira a instalação
 
-Na raiz do serviço, execute `npm run setup` depois de clonar ou atualizar dependências. O ciclo `prepare` do npm chama `.husky/install.cjs` em um checkout Git de desenvolvimento. O setup do projeto pai também instala as dependências do serviço com npm. Na imagem Docker não há checkout Git e o instalador não é carregado.
+Na raiz do serviço, execute `pnpm install --frozen-lockfile` para instalar as dependências e o hook sem acessar o banco. O [setup completo](./migrations.md) também aplica migrations. O ciclo `prepare` do pnpm chama `.husky/install.cjs` em um checkout Git de desenvolvimento. Na imagem Docker não há checkout Git e o instalador não é carregado.
 
 ```sh
 git config --local --get core.hooksPath
@@ -36,11 +36,11 @@ git hook run pre-commit
 
 O primeiro comando deve imprimir `.husky/_`. O segundo mostra o que você preparou. O último roda a validação sem criar commit. Depois de corrigir um arquivo, prepare a correção e repita o último comando. Se o banco de migrations estiver configurado, providencie uma base vazia a cada execução.
 
-O hook segue o código de saída dos testes selecionados. Casos de integração ignorados por falta de banco continuam ignorados localmente. Para executar tudo manualmente, use `npm test`. O Git não verifica a identidade de quem aprovou um teste.
+O hook segue o código de saída dos testes selecionados. Casos de integração ignorados por falta de banco continuam ignorados localmente. Para executar tudo manualmente, use `pnpm run test`. O Git não verifica a identidade de quem aprovou um teste.
 
 ## GitHub Actions {#github-actions}
 
-O workflow `.github/workflows/tests.yml` executa `npm ci` e `npm test` com Node 24 em cada pull request, grupo da fila de merge e push na main. Não há filtro por arquivos. O job `kanban-service-tests` usa um PostgreSQL 17 temporário com bancos separados para consultas e migrations. A senha é exclusiva do serviço descartável do runner. Não configure credenciais de produção.
+O workflow `.github/workflows/tests.yml` executa `pnpm install --frozen-lockfile` e `pnpm run test` com Node 24 em cada pull request, grupo da fila de merge e push na main. Não há filtro por arquivos. O job `kanban-service-tests` usa um PostgreSQL 17 temporário com bancos separados para consultas e migrations. A senha é exclusiva do serviço descartável do runner. Não configure credenciais de produção.
 
 ### Tornar a verificação obrigatória
 
@@ -90,4 +90,4 @@ A porta zero evita colisões. A instância separada também isola o contador do 
 - **PostgreSQL real.** Use `TEST_DATABASE_URL` em um banco descartável e `TEST_MIGRATION_DATABASE_URL` em outro banco vazio. Nunca aponte para produção. A suíte de migrations deixa seu próprio histórico, então prepare uma nova base para cada execução.
 - **Segurança.** Use valores fictícios nos testes de logs. Confirme o comportamento de requisições com e sem proxy autorizado.
 
-A saída de `npm test` separa testes ignorados de testes aprovados. Se uma variável do banco estiver ausente, registre a cobertura que ficou pendente. Para repetir um caso isolado, execute `node --import tsx --test tests/transaction.test.mjs`.
+A saída de `pnpm run test` separa testes ignorados de testes aprovados. Se uma variável do banco estiver ausente, registre a cobertura que ficou pendente. Para repetir um caso isolado, execute `node --import tsx --test tests/transaction.test.mjs`.

@@ -4,14 +4,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "setup": "npm ci",
+    "setup": "pnpm run setup:dev",
+    "setup:dev": "pnpm install --frozen-lockfile && node scripts/prepare-dev.mjs && docker compose -f compose.dev.yaml run --rm --build api pnpm run db:migrate",
+    "setup:local": "pnpm install --frozen-lockfile && node src/database/migrate.ts --local-env",
     "prepare": "node -e \"if (require('node:fs').existsSync('.git') && process.env.NODE_ENV !== 'production') require('./.husky/install.cjs')\"",
-    "docs:setup": "npm --prefix website ci",
-    "docs:dev": "npm --prefix website run start",
-    "docs:build": "npm --prefix website run build",
+    "docs:setup": "pnpm --dir website install --frozen-lockfile",
+    "docs:dev": "pnpm --dir website run start",
+    "docs:build": "pnpm --dir website run build",
     "review:list": "node scripts/review-comments.mjs list",
     "review:clean": "node scripts/review-comments.mjs clean",
-    "dev": "node --watch --import tsx src/server.ts --local-env",
+    "dev": "node scripts/prepare-dev.mjs && docker compose -f compose.dev.yaml up --build --watch",
+    "dev:local": "node --watch --import tsx src/server.ts --local-env",
+    "down": "docker compose -f compose.dev.yaml down",
     "build": "tsc && tsc-alias --resolve-full-paths",
     "check": "biome check --write",
     "format": "biome format --write",
@@ -42,6 +46,8 @@
     "swagger-ui-express": "5.0.1",
     "tsc-alias": "1.9.12",
     "tsx": "4.23.15",
-    "typescript": "5.9.3"
-  }
+    "typescript": "5.9.3",
+    "yaml": "2.9.0"
+  },
+  "packageManager": "pnpm@12.16.1"
 }

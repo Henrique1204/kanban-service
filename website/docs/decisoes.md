@@ -4,11 +4,11 @@ toc_max_heading_level: 3
 
 # Registro de decisões
 
-Para entender o que acontece ao preparar o projeto, comece por [npm ci](#npm-ci). Para acompanhar uma requisição, comece pelo [Express](#express). As escolhas abaixo já estão em uso. No fim da página, separamos as convenções previstas para as entidades e o trabalho adiado.
+Para entender o que acontece ao preparar o projeto, comece por [pnpm install --frozen-lockfile](#pnpm-ci). Para acompanhar uma requisição, comece pelo [Express](#express). As escolhas abaixo já estão em uso. No fim da página, separamos as convenções previstas para as entidades e o trabalho adiado.
 
 ## O que realmente precisamos hoje?
 
-Experimente `GET /api/health` com `npm run dev`. O Node recebe a conexão, o Express encaminha a chamada, o Helmet acrescenta cabeçalhos e o logger usa Pino para registrar o resultado. A rota poderia responder sem Pino e Helmet. Perderíamos contexto para investigar falhas e teríamos de manter os cabeçalhos por conta própria. O banco sequer participa dessa consulta.
+Experimente `GET /api/health` com `pnpm run dev`. O Node recebe a conexão, o Express encaminha a chamada, o Helmet acrescenta cabeçalhos e o logger usa Pino para registrar o resultado. A rota poderia responder sem Pino e Helmet. Perderíamos contexto para investigar falhas e teríamos de manter os cabeçalhos por conta própria. O banco sequer participa dessa consulta.
 
 Agora imagine **mover um cartão**. É um cenário futuro. O Zod poderia rejeitar uma posição inválida antes da consulta. O serviço ainda precisaria conferir se o usuário tem acesso ao quadro. O driver `pg` enviaria as consultas ao PostgreSQL, que confirmaria juntas as alterações de posição. Se a última falhasse, a transação permitiria desfazer as anteriores. Cada ferramenta cobre um risco diferente.
 
@@ -16,29 +16,29 @@ Agora imagine **mover um cartão**. É um cenário futuro. O Zod poderia rejeita
 
 ## Instalação e dependências
 
-### npm e versões exatas
+### pnpm e versões exatas
 
-Se duas pessoas instalarem a API em dias diferentes, uma atualização indireta pode fazer um teste falhar só em uma máquina. O npm já acompanha o Node.js e permite registrar a instalação da API separadamente do frontend.
+Se duas pessoas instalarem a API em dias diferentes, uma atualização indireta pode fazer um teste falhar só em uma máquina. Usamos pnpm 12.16.1 para controlar quais dependências podem executar scripts e compartilhar o cache local com o frontend. No Node 24 com Corepack, execute `corepack enable pnpm` e `corepack install -g pnpm@12.16.1`.
 
-O `package.json` fixa as dependências diretas. Por exemplo, `"express": "5.3.0"` identifica a versão que revisamos. O `package-lock.json` registra também os pacotes que o Express usa internamente. Fixar apenas o Express deixaria parte da instalação em aberto. O custo dessa escolha é revisar e atualizar os dois arquivos quando mudamos uma dependência direta.
+O `package.json` fixa as dependências diretas. Por exemplo, `"express": "5.3.0"` identifica a versão que revisamos. O `pnpm-lock.yaml` registra também os pacotes que o Express usa internamente. Fixar apenas o Express deixaria parte da instalação em aberto. O custo dessa escolha é revisar e atualizar os dois arquivos quando mudamos uma dependência direta.
 
-### npm run setup e npm ci {#npm-ci}
+### pnpm run setup e pnpm install --frozen-lockfile {#pnpm-ci}
 
-Ao clonar o projeto ou trocar de branch, queremos descobrir se os arquivos versionados bastam para montar o ambiente. [`npm ci`](https://docs.npmjs.com/cli/v11/commands/npm-ci/) faz uma instalação limpa. Ele exige um lockfile compatível com o manifesto, remove o `node_modules` existente daquele projeto e instala as versões registradas. Pode executar scripts de instalação. Ele não reescreve o manifesto nem o lockfile.
+Ao clonar o projeto ou trocar de branch, queremos descobrir se os arquivos versionados bastam para montar o ambiente. [`pnpm install --frozen-lockfile`](https://pnpm.io/cli/install) exige um lockfile compatível com o manifesto e reutiliza arquivos já instalados quando possível. Pode executar scripts de instalação. Ele não reescreve o manifesto nem o lockfile.
 
-**Exemplo de falha.** Se alguém mudar a versão exata do Express só no `package.json`, o comando falha. Confira o diff. Se a troca foi intencional, faça a triagem da versão, use `npm install` para atualizar a resolução e revise o lockfile junto com o manifesto. Se a alteração foi acidental, corrija o manifesto. Apagar o lockfile perderia a referência que queremos conferir.
+**Exemplo de falha.** Se alguém mudar a versão exata do Express só no `package.json`, o comando falha. Confira o diff. Se a troca foi intencional, faça a triagem da versão, use `pnpm add` para atualizar a resolução e revise o lockfile junto com o manifesto. Se a alteração foi acidental, corrija o manifesto. Apagar o lockfile perderia a referência que queremos conferir.
 
-- Na raiz do serviço, `npm run setup` executa `npm ci` e repassa qualquer falha da instalação. No projeto pai, `pnpm setup:dev` já executa `npm --prefix kanban-service ci`. Basta usar um desses caminhos. No dia a dia, `npm run dev` reaproveita a instalação.
-- `npm run docs:setup` executa `npm --prefix website ci`. Só a instalação de `website/` é refeita.
-- Na imagem final, `npm ci --omit=dev` deixa de instalar em disco as ferramentas de desenvolvimento. O código já foi compilado em outra etapa.
+- Na raiz do serviço, `pnpm run setup` chama `pnpm run setup:dev`, que executa `pnpm install --frozen-lockfile` e aplica as [migrations](./migrations.md) no Compose independente. O projeto pai tem seu próprio banco de desenvolvimento. Para instalar somente as dependências da API, use `pnpm install --frozen-lockfile`.
+- `pnpm run docs:setup` executa `pnpm --dir website install --frozen-lockfile`. Só a instalação de `website/` é refeita.
+- Na imagem final, `pnpm install --frozen-lockfile --prod` deixa de instalar em disco as ferramentas de desenvolvimento. O código já foi compilado em outra etapa.
 
 O comando funciona localmente, sem configurar uma esteira de integração contínua. O [`ci` do Biome](#biome) tem outra função.
 
 ### Prazo de sete dias
 
-Uma versão recém-publicada pode ser retirada ou receber um alerta nas primeiras horas. Os arquivos `.npmrc` da API e do site combinam `save-exact=true` com `min-release-age=7` para dar tempo à triagem antes de adotar uma publicação. O prazo também pode atrasar uma correção legítima.
+Uma versão recém-publicada pode ser retirada ou receber um alerta nas primeiras horas. Os arquivos `pnpm-workspace.yaml` da API e do site combinam `saveExact: true` com `minimumReleaseAge: 10080` para dar tempo à triagem antes de adotar uma publicação. O prazo também pode atrasar uma correção legítima.
 
-Use `npm run security:age` para conferir a idade das versões do serviço. Reproduzir o lockfile com `npm ci`, conferir a data de publicação e consultar vulnerabilidades conhecidas respondem a três perguntas diferentes.
+Use `pnpm run security:age` para conferir a idade das versões do serviço. Reproduzir o lockfile com `pnpm install --frozen-lockfile`, conferir a data de publicação e consultar vulnerabilidades conhecidas respondem a três perguntas diferentes.
 
 ### Trivy
 
@@ -46,7 +46,7 @@ Use `npm run security:age` para conferir a idade das versões do serviço. Repro
 
 Uma biblioteca JavaScript pode estar em dia enquanto um pacote do sistema na imagem continua vulnerável. O Trivy permite investigar os arquivos do projeto e a imagem construída com a mesma ferramenta. Executá-lo pelo Docker padroniza a versão do scanner e exige que o Docker esteja disponível.
 
-Compare `npm run security:fs` com `npm run security:image`. Se o alerta existir só na imagem, investigue a camada que trouxe o pacote antes de alterar o manifesto da API. Uma exceção exige justificativa e reavaliação em um mês. Veja a [triagem de dependências](./dependencias.md).
+Compare `pnpm run security:fs` com `pnpm run security:image`. Se o alerta existir só na imagem, investigue a camada que trouxe o pacote antes de alterar o manifesto da API. Uma exceção exige justificativa e reavaliação em um mês. Veja a [triagem de dependências](./dependencias.md).
 
 ## Execução e arquitetura
 
@@ -70,13 +70,13 @@ Essas declarações externas seguem o modelo do [DefinitelyTyped](https://www.ty
 
 ### tsx no desenvolvimento
 
-`npm run dev` combina `node --watch` com `--import tsx`. O Node reinicia o processo ao detectar mudanças e o `tsx` permite executar o fonte TypeScript sem gerar `dist/` a cada edição. Os testes usam o mesmo carregador. Uma inicialização bem-sucedida ainda pode esconder erros de tipo, por isso também executamos `npm run build`.
+`pnpm run dev:local` combina `node --watch` com `--import tsx`. O Node reinicia o processo ao detectar mudanças e o `tsx` permite executar o fonte TypeScript sem gerar `dist/` a cada edição. O Compose chama esse mesmo script dentro do contêiner. Os testes usam o mesmo carregador. Uma inicialização bem-sucedida ainda pode esconder erros de tipo, por isso também executamos `pnpm run build`.
 
 ### tsc, módulos ESM e tsc-alias
 
 O `tsc` confere os tipos e emite JavaScript com os módulos nativos do Node (ESM). O alias `@core/` mantém os imports legíveis quando um arquivo muda de pasta. Há uma diferença importante entre encontrar o arquivo durante a compilação e carregá-lo no processo final.
 
-O compilador entende o mapeamento do `tsconfig.json`, mas pode manter `@core/` no JavaScript. Por isso `tsc-alias --resolve-full-paths` reescreve os caminhos após a compilação. Para verificar essa etapa, use `npm run build` e depois `npm start`. O segundo comando executa `dist/server.js` sem o carregador de desenvolvimento.
+O compilador entende o mapeamento do `tsconfig.json`, mas pode manter `@core/` no JavaScript. Por isso `tsc-alias --resolve-full-paths` reescreve os caminhos após a compilação. Para verificar essa etapa, use `pnpm run build` e depois `pnpm run start`. O segundo comando executa `dist/server.js` sem o carregador de desenvolvimento.
 
 ### Express 5 {#express}
 
@@ -202,7 +202,7 @@ Escolhemos escrever SQL diretamente. Um ORM poderia mapear linhas para objetos e
 
 ### Inicialização e migrations
 
-O script `database/init/001_setup.sql` prepara um volume novo. Um banco que já tem dados não repete essa inicialização a cada reinício. Para entregar mudanças também a esse banco, `npm run db:migrate` aplica arquivos SQL ordenados e registra o histórico em `schema_migrations`.
+O script `database/init/001_setup.sql` prepara um volume novo. Um banco que já tem dados não repete essa inicialização a cada reinício. Para entregar mudanças também a esse banco, `pnpm run db:migrate` aplica arquivos SQL ordenados e registra o histórico em `schema_migrations`.
 
 Se duas instâncias iniciarem juntas, um bloqueio coordena a execução. Um resumo criptográfico do arquivo permite detectar edição de uma migration antiga. Corrija uma mudança publicada com uma nova migration. Manter esse executor próprio exige testar concorrência e falhas de transação. Veja o [histórico de schema](./migrations.md).
 
@@ -214,7 +214,7 @@ A [pesquisa Stack Overflow de 2025](https://survey.stackoverflow.co/2025/technol
 
 ### Docker Compose
 
-No desenvolvimento, iniciar a API antes de o banco estar pronto produz falhas intermitentes. No projeto pai, `pnpm dev` coordena banco, migrations, API e frontend. Essa ordem poupa cada pessoa de reproduzir manualmente a preparação do ambiente. O preço é depender do Docker e da estrutura do projeto pai para subir o conjunto. Em produção a imagem recebe a conexão externamente. Veja os [ambientes](./docker.md).
+O serviço define o PostgreSQL, as migrations e a API em seu próprio Compose. O frontend inclui essa definição para evitar duas configurações divergentes. Cada projeto mantém dados e credenciais independentes, ao custo de ocupar espaço para dois volumes quando ambos são usados. Em produção a imagem recebe a conexão externamente. Veja os [ambientes](./docker.md).
 
 ## Qualidade e documentação
 
@@ -224,9 +224,9 @@ No desenvolvimento, iniciar a API antes de o banco estar pronto produz falhas in
 
 O formatador padroniza a apresentação do código. O linter procura padrões problemáticos, como variáveis sem uso. O Biome reúne essas verificações e a organização de imports em uma configuração. Isso reduz o trabalho de sincronizar regras entre ESLint e Prettier. Se precisarmos de um plugin específico do ESLint, vale comparar a cobertura das regras antes de migrar.
 
-- [`npm exec -- biome ci`](https://biomejs.dev/reference/cli/#biome-ci) verifica os arquivos sem corrigi-los. Um erro produz um código de saída que uma futura esteira pode usar para interromper a publicação.
-- `npm run check` executa `biome check --write` e pode editar arquivos. Revise o diff depois.
-- `npm run format` aplica apenas formatação.
+- [`pnpm exec biome ci`](https://biomejs.dev/reference/cli/#biome-ci) verifica os arquivos sem corrigi-los. Um erro produz um código de saída que uma futura esteira pode usar para interromper a publicação.
+- `pnpm run check` executa `biome check --write` e pode editar arquivos. Revise o diff depois.
+- `pnpm run format` aplica apenas formatação.
 
 O benefício para produção é indireto. O Biome ajuda a detectar problemas antes da entrega. Ele não roda a cada requisição.
 
@@ -240,15 +240,17 @@ O hook copia o índice e roda os testes afetados. Isso reduz a espera local, mas
 
 `node:test` organiza os cenários, `assert` compara o resultado com o esperado e `fetch` chama a aplicação por HTTP. Assim podemos testar, por exemplo, se uma rota local desaparece em produção. Testar só a função da rota deixaria de verificar onde ela foi registrada.
 
-`npm test` usa ferramentas que já vêm com o Node. Para os cenários atuais evitamos manter outro executor e uma biblioteca de requisições. Jest ou Vitest merecem avaliação se a equipe precisar de recursos que hoje teria de implementar à mão. Consulte os [testes do serviço](./testes.md).
+`pnpm run test` usa ferramentas que já vêm com o Node. Para os cenários atuais evitamos manter outro executor e uma biblioteca de requisições. Jest ou Vitest merecem avaliação se a equipe precisar de recursos que hoje teria de implementar à mão. Consulte os [testes do serviço](./testes.md).
 
 ### Docusaurus
 
 O Swagger mostra como chamar a API. Para explicar por que uma transação precisa da mesma conexão, precisamos de texto, exemplos e links entre assuntos. O Docusaurus transforma esses arquivos Markdown em um site estático com navegação e verifica links no build. Um README seria mais barato para um guia curto. Com vários assuntos, interessa revisar cada explicação junto da mudança no código.
 
-O site tem instalação separada para manter React e as ferramentas de geração fora da imagem da API. `npm run docs:build` verifica a geração do site. A equipe ainda precisa revisar se os exemplos correspondem ao comportamento real.
+O site tem instalação separada para manter React e as ferramentas de geração fora da imagem da API. `pnpm run docs:build` verifica a geração do site. A equipe ainda precisa revisar se os exemplos correspondem ao comportamento real.
 
 ### Bibliotecas do site
+
+Escolhemos [Mermaid no Docusaurus](https://docusaurus.io/docs/markdown-features/diagrams) para o [modelo de dados](./modelagem/modelo-de-dados.md). O tema lê os blocos de texto e desenha as relações no navegador. Isso permite revisar uma alteração de cardinalidade no Git e dispensa um editor no site. O posicionamento fica a cargo do Mermaid. Se o desenho ficar denso, separe as responsabilidades em diagramas menores.
 
 - `@docusaurus/core` fornece os comandos que iniciam o site e geram HTML. `@docusaurus/preset-classic` reúne tema e navegação para evitarmos manter esses recursos separadamente.
 - `@mdx-js/react` permite que um guia combine texto com componentes interativos. Para explicações como esta, Markdown simples facilita a revisão.
@@ -256,11 +258,11 @@ O site tem instalação separada para manter React e as ferramentas de geração
 
 ### Comentários temporários de revisão
 
-Uma anotação `@revisao:` aproxima a explicação do trecho que precisa ser conferido. `npm run review:list` localiza as notas. Na aprovação ou antes do commit solicitado, a skill orienta a limpeza. Um commit manual não aciona essa limpeza automaticamente. Restrições que continuam importantes para manutenção permanecem no código ou no [guia de revisão](./documentacao.md).
+Uma anotação `@revisao:` aproxima a explicação do trecho que precisa ser conferido. `pnpm run review:list` localiza as notas. Na aprovação ou antes do commit solicitado, a skill orienta a limpeza. Um commit manual não aciona essa limpeza automaticamente. Restrições que continuam importantes para manutenção permanecem no código ou no [guia de revisão](./documentacao.md).
 
-## Convenções para o próximo módulo
+## Convenções de persistência
 
-As entidades usarão UUID v4 gerado no PostgreSQL, instantes em UTC, auditoria e exclusão lógica. A função de auditoria já existe na segunda migration. A associação do gatilho e as regras de cascata dependem da modelagem. [Exemplo completo](./entidades.md).
+As tabelas do primeiro quadro usam UUIDs gerados pelo PostgreSQL e o vínculo entre cartões e etiquetas usa uma chave composta. Todas recebem o gatilho de auditoria e suportam exclusão lógica. As chaves estrangeiras impedem exclusões físicas de registros referenciados. [Exemplo completo](./entidades.md).
 
 ## Decisões adiadas
 

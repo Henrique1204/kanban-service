@@ -5,7 +5,7 @@ slug: /decisoes/trivy
 
 # Trivy e a revisão de vulnerabilidades
 
-Considere um cenário em que o `npm audit` termina sem alertas e a imagem da API contém uma biblioteca vulnerável do sistema operacional. As duas informações são compatíveis. O npm conhece as dependências JavaScript. A imagem também contém o sistema base e arquivos copiados durante o build.
+Considere um cenário em que o `pnpm audit` termina sem alertas e a imagem da API contém uma biblioteca vulnerável do sistema operacional. As duas informações são compatíveis. O pnpm conhece as dependências JavaScript. A imagem também contém o sistema base e arquivos copiados durante o build.
 
 ## Por que escolhemos o Trivy?
 
@@ -21,18 +21,18 @@ O Trivy também suporta outros alvos e relatórios. No Kanban usamos dois alvos 
 Com o Docker em execução, abra PowerShell na raiz da API. Comece pelo código. Confira o retorno imediatamente após cada comando.
 
 ```powershell
-npm run security:fs
+pnpm run security:fs
 $LASTEXITCODE
 ```
 
 Se precisar verificar o que seria publicado, execute o segundo alvo. Reserve espaço para a imagem e sua cópia temporária.
 
 ```powershell
-npm run security:image
+pnpm run security:image
 $LASTEXITCODE
 ```
 
-`npm run security` executa ambos. É uma alternativa a rodar os dois comandos separados. Os códigos abaixo são definidos pelo projeto em `scripts/trivy.mjs` e `scripts/trivy-policy.mjs`.
+`pnpm run security` executa ambos. É uma alternativa a rodar os dois comandos separados. Os códigos abaixo são definidos pelo projeto em `scripts/trivy.mjs` e `scripts/trivy-policy.mjs`.
 
 - **0** indica que a política não encontrou bloqueios após aplicar exceções válidas. Ainda pode haver itens de menor severidade a revisar.
 - **1** indica achado HIGH, CRITICAL ou segredo que bloqueia a entrega. Localize o alvo e o pacote ou arquivo afetado.
@@ -42,11 +42,11 @@ $LASTEXITCODE
 
 Imagine um alerta HIGH na imagem sem correspondente no lockfile. Comece identificando o ecossistema do pacote. Se for um pacote da distribuição Linux, consulte o aviso da distribuição. Ela pode aplicar uma correção mantendo a versão principal antiga. Veja como o Trivy escolhe [fontes de avisos e severidades](https://trivy.dev/latest/docs/scanner/vulnerability/).
 
-Se for um pacote npm, siga o caminho até quem o instalou. Para praticar, use Express como exemplo de consulta. Isso não indica uma vulnerabilidade no Express.
+Se for um pacote pnpm, siga o caminho até quem o instalou. Para praticar, use Express como exemplo de consulta. Isso não indica uma vulnerabilidade no Express.
 
 ```powershell
-npm explain express
-npm view express time --json
+pnpm explain express
+pnpm view express time --json
 ```
 
 A primeira saída mostra por que o pacote está instalado. A segunda permite consultar a data da versão candidata. Antes de atualizar, confirme o identificador do aviso, a faixa afetada e outros alertas da candidata no [GitHub Advisory Database](https://github.com/advisories) ou no [OSV](https://osv.dev/). Verifique as 168 horas completas, simule a troca em cópia isolada e examine as dependências indiretas. Siga a [política de versões](./dependencias.md) antes de alterar o lockfile.

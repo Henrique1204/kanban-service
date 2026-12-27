@@ -28,7 +28,7 @@ test('Segue fixtures, aliases e dependências indiretas sem repetir testes', () 
 });
 
 test('Seleciona toda a suíte quando a resolução de pacotes muda', () => {
-  const chosen = select('package-lock.json');
+  const chosen = select('pnpm-lock.yaml');
   assert.ok(chosen.includes('tests/health.test.mjs'));
   assert.ok(chosen.includes('tests/trivy.test.mjs'));
   assert.ok(chosen.includes('tests/related-tests.test.mjs'));

@@ -9,7 +9,14 @@ contratos HTTP, em `src/core/docs/`. Revise também exemplos, comandos,
 valores padrão e motivos registrados nas decisões.
 
 Confira os exemplos afetados contra a implementação. Quando alterar o
-Docusaurus, execute `npm run docs:build` e informe se a validação falhar.
+Docusaurus, execute `pnpm run docs:build` e informe se a validação falhar.
+
+## Modelagem
+
+Use a skill `manter-modelagem` ao mudar entidades, atributos, relacionamentos
+ou migrations de negócio. Confira os diagramas e as decisões em aberto de
+`website/docs/modelagem/modelo-de-dados.md` na mesma entrega. Diferencie
+propostas futuras de estruturas que o banco já implementa.
 
 ## Testes e aprovação humana
 

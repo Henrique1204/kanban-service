@@ -1,7 +1,7 @@
 # Convenções de entidades
 
 :::note Escopo
-Este exemplo demonstra as decisões aprovadas. As migrations atuais ainda não criam quadros, colunas ou cards. Use o exemplo em um banco descartável depois de aplicar a função de auditoria.
+As migrations 003 e 004 aplicam essas convenções às tabelas do primeiro quadro. Use o exemplo abaixo em um banco descartável depois de aplicar a função de auditoria.
 :::
 
 ## Um exemplo que reúne as convenções

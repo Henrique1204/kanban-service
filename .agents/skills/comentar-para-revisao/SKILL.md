@@ -28,16 +28,16 @@ gerados, dependências ou lockfiles para anotá-los. Explique esses casos no
 guia correspondente de `website/docs`. Mantenha o guia atualizado com a decisão,
 o motivo, a implementação, um exemplo de reutilização e como validar.
 
-Execute `npm run review:list`, confira as linhas e rode os testes relevantes.
+Execute `pnpm run review:list`, confira as linhas e rode os testes relevantes.
 Entregue as notas junto ao código. Aprovar um plano ou pedir ajustes não
 significa aprovar a entrega. Não remova as notas nessa etapa.
 
 ## Quando o usuário aprovar a entrega ou pedir o commit
 
-1. Confira `git status --short`, o diff e `npm run review:list`. Para aprovação
-   parcial use `npm run review:clean -- src/arquivo.ts` com os caminhos aprovados.
+1. Confira `git status --short`, o diff e `pnpm run review:list`. Para aprovação
+   parcial use `pnpm run review:clean src/arquivo.ts` com os caminhos aprovados.
    Se houver trechos pendentes no mesmo arquivo, remova manualmente apenas as
-   notas dos trechos aprovados. Na aprovação integral, rode `npm run review:clean`.
+   notas dos trechos aprovados. Na aprovação integral, rode `pnpm run review:clean`.
 2. Preserve os comentários permanentes, a documentação e todas as edições do
    mantenedor. Verifique o diff da limpeza e repita os testes. Nenhuma
    anotação temporária deve alterar a lógica ou o checksum de uma migration aplicada.
