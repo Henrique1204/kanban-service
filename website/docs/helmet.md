@@ -97,7 +97,7 @@ router.use(
 
 O Helmet mantém as demais diretivas padrão. O valor `null` retira `upgrade-insecure-requests` dessas respostas para que o navegador não tente trocar HTTP por HTTPS localmente. [`connect-src 'self'`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/connect-src) restringe conexões iniciadas pela página, incluindo a busca do contrato, à própria origem.
 
-Com `npm run dev` ativo, compare em PowerShell as políticas devolvidas pelas duas rotas.
+Com `pnpm run dev` ativo, compare em PowerShell as políticas devolvidas pelas duas rotas.
 
 ```powershell
 curl.exe -s -D - -o NUL http://localhost:3001/api/health | Select-String 'Content-Security-Policy'
@@ -145,7 +145,7 @@ O Helmet remove [`X-Powered-By`](https://helmet.js.org/#x-powered-by), que norma
 
 ## Como conferir no projeto
 
-Inicie a API com `npm run dev`. Em outro terminal PowerShell, consulte uma rota local e uma rota inexistente.
+Inicie a API com `pnpm run dev`. Em outro terminal PowerShell, consulte uma rota local e uma rota inexistente.
 
 ```powershell
 curl.exe -i http://localhost:3001/api/health

@@ -18,7 +18,7 @@ Um contrato legível por ferramentas também pode alimentar geradores de cliente
 
 ## Faça sua primeira chamada
 
-1. Na pasta do serviço, execute `npm run dev`. Abra o [Swagger local](http://localhost:3001/api/docs/) e expanda **GET /api/health**.
+1. Na pasta do serviço, execute `pnpm run dev`. Abra o [Swagger local](http://localhost:3001/api/docs/) e expanda **GET /api/health**.
 2. Leia **Responses** antes de executar. Esse trecho vem do documento e mostra o que esperamos receber.
 3. Clique em **Try it out** e **Execute**. Em **Server response**, confira o status 200 e o corpo abaixo. Essa chamada é real. Em futuras operações de escrita, use apenas dados de teste.
 4. Abra o [JSON do OpenAPI](http://localhost:3001/api/docs/openapi.json) e procure `getHealth`. Compare o exemplo registrado com a resposta do servidor.

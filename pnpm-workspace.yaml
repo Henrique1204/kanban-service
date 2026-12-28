@@ -1,3 +1,6 @@
+minimumReleaseAge: 10080
+saveExact: true
+strictDepBuilds: true
 allowBuilds:
-  '@scarf/scarf': set this to true or false
-  esbuild: set this to true or false
+  "@scarf/scarf": false
+  "esbuild@0.28.2": true

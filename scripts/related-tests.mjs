@@ -20,7 +20,8 @@ export function relatedTests(root, changes) {
     changes.some((name) =>
       [
         'package.json',
-        'package-lock.json',
+        'pnpm-lock.yaml',
+        'pnpm-workspace.yaml',
         '.npmrc',
         'tsconfig.json',
         '.husky/pre-commit',

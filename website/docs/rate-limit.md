@@ -35,7 +35,7 @@ Em `src/App.ts`, `this.express.use(createRateLimiter())` aparece depois do healt
 
 ## Aprenda a ler a resposta
 
-Inicie `npm run dev` na raiz do serviço. Em outro terminal PowerShell, consulte uma rota inexistente duas vezes. O 404 é intencional.
+Inicie `pnpm run dev` na raiz do serviço. Em outro terminal PowerShell, consulte uma rota inexistente duas vezes. O 404 é intencional.
 
 ```powershell
 curl.exe -i http://localhost:3001/api/inexistente

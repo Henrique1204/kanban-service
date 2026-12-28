@@ -15,7 +15,7 @@ O Pino oferece níveis de severidade, loggers derivados com campos compartilhado
 
 ## Siga uma requisição do navegador ao terminal
 
-1. Execute `npm run dev`. A configuração em `src/server.ts` ativa [pino-pretty](https://github.com/pinojs/pino-pretty) no desenvolvimento local para apresentar os campos em texto legível.
+1. Execute `pnpm run dev`. A configuração em `src/server.ts` ativa [pino-pretty](https://github.com/pinojs/pino-pretty) no desenvolvimento local para apresentar os campos em texto legível.
 2. Em outro terminal, rode `curl.exe -i http://localhost:3001/api/health`. Copie o valor de `X-Request-Id`.
 3. Procure o mesmo valor em `requestId` no terminal da API. Compare com `curl.exe -i http://localhost:3001/api/inexistente`. A segunda chamada deve ter outro ID, status 404 e nível de aviso.
 

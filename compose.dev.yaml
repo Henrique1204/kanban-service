@@ -1,0 +1,78 @@
+name: kanban-service-dev
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_admin
+    secrets: [pg_admin, pg_app]
+    networks: [database]
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./database/init/001_setup.sql:/docker-entrypoint-initdb.d/001_setup.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U kanban -d kanban"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      target: development
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [default, database]
+    ports:
+      - "127.0.0.1:${KANBAN_API_DEV_PORT:-3001}:3001"
+    secrets: [pg_app]
+    environment:
+      KANBAN_DEV_DB: "1"
+      NODE_ENV: development
+    command: ["sh", "-ec", "pnpm run db:migrate && exec pnpm run dev:local"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001/api/health').then(r => { if (!r.ok) process.exitCode = 1 })",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./database/migrations
+          target: /app/database/migrations
+          initial_sync: true
+        - action: sync
+          path: ./src
+          target: /app/src
+          initial_sync: true
+          ignore: ["**/.env*"]
+        - action: rebuild
+          path: ./Dockerfile
+        - action: rebuild
+          path: ./tsconfig.json
+        - action: rebuild
+          path: ./package.json
+        - action: rebuild
+          path: ./pnpm-lock.yaml
+        - action: rebuild
+          path: ./pnpm-workspace.yaml
+
+networks:
+  database:
+    internal: true
+
+volumes:
+  pg_data:
+
+secrets:
+  pg_admin:
+    file: ./.env.pg-admin
+  pg_app:
+    file: ./.env.pg-app

@@ -1,0 +1,33 @@
+name: Resultados no PR
+
+on:
+  workflow_run:
+    workflows: ["Testes da API", "Segurança da API"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  report:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: report-${{ github.event.workflow_run.workflow_id }}-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/pr-report.mjs
+          sparse-checkout-cone-mode: false
+      - name: Atualizar label e comentário
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/pr-report.mjs

@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { chmodSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { summarize, validateIgnores } from './trivy-policy.mjs';
@@ -93,6 +93,7 @@ function inspectImage(exceptions) {
     console.log('Imagem da API', id);
     const archive = join(directory, 'api.tar');
     docker(['image', 'save', '--output', archive, id]);
+    if (process.platform === 'linux') chmodSync(archive, 0o644);
     return inspect(
       'image',
       ['-v', `${archive}:/api.tar:ro`],

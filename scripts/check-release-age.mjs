@@ -1,21 +1,38 @@
 import { readFileSync } from 'node:fs';
 
-const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+import { parse, parseAllDocuments } from 'yaml';
+
+const locks = parseAllDocuments(readFileSync('pnpm-lock.yaml', 'utf8')).map(
+  (doc) => {
+    if (doc.errors.length) throw doc.errors[0];
+    return doc.toJS();
+  },
+);
+const lock = locks.at(-1);
 const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
-const config = readFileSync('.npmrc', 'utf8');
-const days = Number(config.match(/^min-release-age=(\d+)\s*$/m)?.[1]);
-if (days !== 7 || !/^save-exact=true\s*$/m.test(config)) {
-  throw new Error('Verifique min-release-age e save-exact em .npmrc');
+const config = parse(readFileSync('pnpm-workspace.yaml', 'utf8'));
+const days = config.minimumReleaseAge / 1440;
+if (
+  days !== 7 ||
+  config.saveExact !== true ||
+  config.minimumReleaseAgeExclude?.length
+) {
+  throw new Error(
+    'Verifique minimumReleaseAge e saveExact em pnpm-workspace.yaml',
+  );
 }
+const direct = lock.importers['.'];
 for (const group of [
   'dependencies',
   'devDependencies',
   'optionalDependencies',
 ]) {
   for (const [name, version] of Object.entries(manifest[group] ?? {})) {
+    const entry = direct[group]?.[name];
     if (
-      version !== lock.packages[''][group]?.[name] ||
-      version !== lock.packages[`node_modules/${name}`]?.version
+      !/^\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?$/.test(version) ||
+      version !== entry?.specifier ||
+      version !== entry.version.split('(')[0]
     ) {
       throw new Error(`Versão inexata ou divergente de ${name}`);
     }
@@ -23,14 +40,21 @@ for (const group of [
 }
 
 const packages = new Map();
-for (const [path, entry] of Object.entries(lock.packages)) {
-  if (!path) continue;
-  const name = entry.name ?? path.split('node_modules/').at(-1);
-  if (!entry.resolved?.startsWith('https://registry.npmjs.org/')) {
-    throw new Error(`Confirme manualmente a origem e a data de ${name}`);
+for (const [key, entry] of locks.flatMap((section) =>
+  Object.entries(section.packages),
+)) {
+  const separator = key.lastIndexOf('@');
+  const name = key.slice(0, separator);
+  const version = key.slice(separator + 1);
+  if (
+    separator < 1 ||
+    !entry.resolution.integrity ||
+    entry.resolution.tarball
+  ) {
+    throw new Error(`Confirme manualmente a origem e a data de ${key}`);
   }
   if (!packages.has(name)) packages.set(name, new Set());
-  packages.get(name).add(entry.version);
+  packages.get(name).add(version);
 }
 
 const queue = packages.entries();
