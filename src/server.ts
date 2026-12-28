@@ -6,10 +6,10 @@ import { App } from './App.ts';
 
 const local = process.argv.includes('--local-env');
 const logger = createLogger(local && env.NODE_ENV === 'development');
-const app = new App({ local, logger });
 
 async function start() {
   const pool = await connectDatabase(env, logger);
+  const app = new App({ local, logger, pool });
   if (pool) logger.info('Conexão com PostgreSQL verificada');
 
   const server = app.express.listen(env.PORT, '0.0.0.0', async (error) => {

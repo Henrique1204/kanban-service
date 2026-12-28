@@ -52,7 +52,9 @@ Cada verificação mantém um comentário do bot com o commit e um link para a t
 
 O bot cria as labels necessárias e substitui somente a oposta do mesmo check. Os pares são `tests:ok` e `tests:nok`, `trivy:ok` e `trivy:nok`. Uma nova tentativa bem-sucedida atualiza o comentário de falha. Cancelamentos não substituem o resultado anterior. Enquanto um check estiver pendente, confira o SHA do comentário. A proteção de merge continua dependendo dos checks obrigatórios.
 
-O job de publicação usa o `GITHUB_TOKEN` com `issues: write` para as labels e comentários, além de leitura das execuções, do PR e do repositório. Executa apenas o script da branch padrão, sem instalar dependências do PR. O script compara repositório, branch e SHA, descarta tentativas antigas e extrai campos limitados dos logs. Não publique logs brutos ou tokens em comentários. Se a atualização falhar, confira a execução **Resultados no PR** e as restrições de permissões da organização.
+O job de publicação usa o `GITHUB_TOKEN` com `issues: write` e `pull-requests: write` para gerenciar labels e comentários em PRs pela API de issues. O acesso às execuções e ao conteúdo do repositório é somente para leitura. O job executa apenas o script da branch padrão, sem instalar dependências do PR. O script compara repositório, branch e SHA, descarta tentativas antigas e extrai campos limitados dos logs.
+
+Para validar uma alteração, aguarde a atualização da branch padrão e execute os checks em um novo PR. Confira as duas execuções de **Resultados no PR**, as labels e os comentários do bot. Se ocorrer HTTP 403, compare as permissões efetivas em **Set up job** com as aceitas pela API (`acceptedPermissions`). Confira também as políticas da organização, a cota restante (`remaining`) e o tempo de espera (`retryAfter`), quando disponíveis. Não publique logs brutos ou tokens em comentários.
 
 ### Tornar a verificação obrigatória
 

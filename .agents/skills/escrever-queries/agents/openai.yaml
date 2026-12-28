@@ -1,0 +1,4 @@
+interface:
+  display_name: "Escrever consultas SQL"
+  short_description: "Consultas PostgreSQL legíveis e retornos validados"
+  default_prompt: "Use $escrever-queries para revisar a consulta SQL e os resultados do repositório."

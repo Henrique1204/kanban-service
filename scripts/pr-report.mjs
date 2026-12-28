@@ -102,6 +102,14 @@ async function request(path, method = 'GET', body, allowed = []) {
     },
   );
   if (allowed.includes(res.status)) return null;
+  if (res.status === 403) {
+    console.warn('GitHub recusou a operação', {
+      requestId: res.headers.get('x-github-request-id'),
+      acceptedPermissions: res.headers.get('x-accepted-github-permissions'),
+      remaining: res.headers.get('x-ratelimit-remaining'),
+      retryAfter: res.headers.get('retry-after'),
+    });
+  }
   if (!res.ok)
     throw new Error(
       `GitHub API retornou HTTP ${res.status} em ${method} ${path.split('?')[0]}`,

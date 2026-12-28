@@ -104,7 +104,7 @@ A montagem explícita em `App` facilita seguir a criação dos objetos sem apren
 
 [Experimente a validação de nomes de quadros](./zod.md).
 
-O cliente pode enviar um campo ausente, um número no lugar de texto ou um nome composto apenas por espaços. O schema de criação de quadro aplica `trim` antes de verificar o tamanho. Assim, `"   "` falha mesmo tendo três caracteres na entrada. Esse exemplo descreve o schema disponível. A rota de criação ainda depende da modelagem.
+O cliente pode enviar um campo ausente, um número no lugar de texto ou um nome composto apenas por espaços. O schema de criação de quadro aplica `trim` antes de verificar o tamanho. Assim, `"   "` falha mesmo tendo três caracteres na entrada. POST e PATCH validam `name`, o mesmo campo usado na modelagem e nas respostas. A interface exibe esse nome como título. O repositório usa consultas parametrizadas.
 
 Escolhemos Zod porque a mesma definição valida a entrada, permite inferir o tipo TypeScript e fornece parte da documentação. Transformações como remover espaços precisam de exemplos e testes, pois o contrato gerado pode não expressar toda a transformação.
 
