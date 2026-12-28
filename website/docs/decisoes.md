@@ -30,7 +30,7 @@ Ao clonar o projeto ou trocar de branch, queremos descobrir se os arquivos versi
 
 - Na raiz do serviço, `pnpm run setup` chama `pnpm run setup:dev`, que executa `pnpm install --frozen-lockfile` e aplica as [migrations](./migrations.md) no Compose independente. O projeto pai tem seu próprio banco de desenvolvimento. Para instalar somente as dependências da API, use `pnpm install --frozen-lockfile`.
 - `pnpm run docs:setup` executa `pnpm --dir website install --frozen-lockfile`. Só a instalação de `website/` é refeita.
-- Na imagem final, `pnpm install --frozen-lockfile --prod` deixa de instalar em disco as ferramentas de desenvolvimento. O código já foi compilado em outra etapa.
+- Na etapa `prod-deps` do Alpine, `pnpm install --frozen-lockfile --prod` instala as dependências de produção. A imagem final recebe os módulos prontos e executa Node diretamente. O código já foi compilado em outra etapa.
 
 O comando funciona localmente, sem configurar uma esteira de integração contínua. O [`ci` do Biome](#biome) tem outra função.
 
@@ -46,7 +46,9 @@ Use `pnpm run security:age` para conferir a idade das versões do serviço. Repr
 
 Uma biblioteca JavaScript pode estar em dia enquanto um pacote do sistema na imagem continua vulnerável. O Trivy permite investigar os arquivos do projeto e a imagem construída com a mesma ferramenta. Executá-lo pelo Docker padroniza a versão do scanner e exige que o Docker esteja disponível.
 
-Compare `pnpm run security:fs` com `pnpm run security:image`. Se o alerta existir só na imagem, investigue a camada que trouxe o pacote antes de alterar o manifesto da API. Uma exceção exige justificativa e reavaliação em um mês. Veja a [triagem de dependências](./dependencias.md).
+Compare `pnpm run security:fs` com `pnpm run security:image`. Se o alerta existir só na imagem, investigue a camada que trouxe o pacote antes de alterar o manifesto da API. Toda exceção exige justificativa. O prazo padrão de reavaliação é um mês.
+
+Veja a [triagem de dependências](./dependencias.md).
 
 ## Execução e arquitetura
 
@@ -208,7 +210,7 @@ Se duas instâncias iniciarem juntas, um bloqueio coordena a execução. Um resu
 
 ### Docker
 
-Uma aplicação pode funcionar na máquina do autor porque ali há compilador e bibliotecas de desenvolvimento. O Dockerfile separa a compilação da execução e roda o JavaScript final com o usuário `node`. Isso permite testar a imagem que será distribuída e reduz os pacotes presentes em produção. A equipe ainda precisa atualizar a imagem base, mesmo quando o código da API permanece igual.
+Uma aplicação pode funcionar na máquina do autor porque ali há compilador e bibliotecas de desenvolvimento. O Dockerfile compila o TypeScript no Debian, instala as dependências de execução no Alpine com musl e roda o JavaScript final com o usuário `node`. Isso permite testar a imagem que será distribuída e reduz os pacotes presentes em produção. A equipe ainda precisa atualizar a imagem base, mesmo quando o código da API permanece igual.
 
 A [pesquisa Stack Overflow de 2025](https://survey.stackoverflow.co/2025/technology/) registrou avanço de 17 pontos percentuais no uso de Docker em relação a 2024. Aprender a construir e inspecionar imagens é útil também em equipes que usam outro sistema para coordenar os contêineres em produção.
 
@@ -224,7 +226,7 @@ O serviço define o PostgreSQL, as migrations e a API em seu próprio Compose. O
 
 O formatador padroniza a apresentação do código. O linter procura padrões problemáticos, como variáveis sem uso. O Biome reúne essas verificações e a organização de imports em uma configuração. Isso reduz o trabalho de sincronizar regras entre ESLint e Prettier. Se precisarmos de um plugin específico do ESLint, vale comparar a cobertura das regras antes de migrar.
 
-- [`pnpm exec biome ci`](https://biomejs.dev/reference/cli/#biome-ci) verifica os arquivos sem corrigi-los. Um erro produz um código de saída que uma futura esteira pode usar para interromper a publicação.
+- [`pnpm exec biome ci`](https://biomejs.dev/reference/cli/#biome-ci) verifica os arquivos sem corrigi-los. É uma verificação local. Os workflows atuais executam os testes e o Trivy.
 - `pnpm run check` executa `biome check --write` e pode editar arquivos. Revise o diff depois.
 - `pnpm run format` aplica apenas formatação.
 

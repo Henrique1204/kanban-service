@@ -45,12 +45,20 @@ Não compartilhe logs sem revisar dados sensíveis. Para encerrar e preservar o 
 
 ## Como a imagem é construída
 
-`Dockerfile` começa com `node:24-bookworm-slim`. A etapa development instala todas as dependências com `pnpm install --frozen-lockfile`. A etapa build compila TypeScript. A etapa production instala apenas dependências de execução e recebe `dist` e os arquivos SQL. Cada etapa de instalação copia a política do pnpm e o lockfile junto do manifesto. `.dockerignore` exclui segredos locais e o site de documentação.
+`Dockerfile` começa com `node:24-bookworm-slim`. A etapa development instala todas as dependências com `pnpm install --frozen-lockfile`. A etapa build compila TypeScript.
+
+O estágio `runtime` usa Node 24 em Alpine 3.25 com digest fixado. A etapa `prod-deps` deriva desse estágio e instala apenas dependências de execução com `pnpm install --frozen-lockfile --prod`. A etapa `production` deriva de `runtime` sem herdar o cache do Corepack, remove npm, Yarn e Corepack do ambiente de execução e recebe `node_modules`, `package.json`, `dist` e os arquivos SQL. Veja a [comparação das imagens](./trivy.md#comparacao-docker). Cada etapa de instalação copia a política do pnpm e o lockfile junto do manifesto. `.dockerignore` exclui segredos locais e o site de documentação.
+
+### Por que separar as bases?
+
+Mantivemos Debian para desenvolvimento e compilação. A imagem de produção usa Alpine para reduzir os componentes distribuídos. O Alpine usa [musl em vez de glibc](https://github.com/nodejs/docker-node#nodealpine). Por isso, copiamos o JavaScript compilado do Debian e instalamos as dependências de produção no Alpine. Ao incluir módulos nativos, valide o suporte a musl e exercite o módulo na imagem final.
+
+O estágio `runtime` fixa `busybox`, `busybox-binsh` e `ssl_client` em `1.38.0-r13` para corrigir a CVE-2026-124747. Se essa revisão sair do repositório Alpine, o build falhará. Antes de atualizar os pacotes ou o digest, confira a origem e os sete dias de publicação, execute `pnpm run security` e valide migrations e conexão TLS em banco descartável. O Trivy 0.77.0 não reconheceu a data de fim de suporte do Alpine 3.25. Consulte o [calendário oficial](https://alpinelinux.org/releases/).
 
 Na pasta da API, valide a imagem localmente com `docker build --target production -t kanban-service:local .`. A imagem executa como usuário node. O Compose da API usa sistema de arquivos somente leitura e remove capacidades adicionais.
 
 ## Adapte a outro host
 
-Configure `KANBAN_API_IMAGE`, `DATABASE_URL` e os IPs de proxy autorizados. O banco de produção é externo. Execute o migrador da imagem com a configuração de conexão antes da nova versão. A API escuta internamente em 3001. `KANBAN_API_BIND` e `KANBAN_API_PORT` alteram a publicação no host. O padrão é loopback.
+Configure `KANBAN_API_IMAGE`, `DATABASE_URL` e os IPs de proxy autorizados. O banco de produção é externo. O GitHub Actions valida a imagem e a publicação é manual. Com a imagem disponível e as variáveis configuradas, execute `docker compose run --rm api node dist/database/migrate.js`. Só depois do sucesso execute `docker compose up -d --wait`. A API escuta internamente em 3001. `KANBAN_API_BIND` e `KANBAN_API_PORT` alteram a publicação no host. O padrão é loopback.
 
 A verificação de produção abre uma conexão TCP porque `/api/health` é local. Se a operação exigir prova de disponibilidade do banco, defina uma verificação privada específica. O teste TCP sozinho não detecta falhas de consulta. Reavalie a margem de cinco segundos entre o [encerramento da API](./logs.md) e a parada do container.

@@ -1,5 +1,9 @@
 # Kanban Service
 
+API do Kanban em Node.js 24, TypeScript e Express 5. As migrations criam as tabelas do quadro e a paleta de etiquetas. As rotas de negócio e a autenticação ainda estão em desenvolvimento.
+
+Para começar, instale o pnpm 12.16.1 e escolha entre [desenvolvimento local](#desenvolvimento-local) e [execução da imagem de produção](#deploy).
+
 ## Guia técnico e revisão
 
 Execute `pnpm run docs:setup` uma vez e `pnpm run docs:dev` para abrir o
@@ -13,8 +17,9 @@ são mantidos no Markdown pelo Codex. O SVG inicial é uma referência históric
 
 O setup local instala o [Husky](website/docs/testes.md). Antes de cada
 commit da API, o Git roda os testes alterados e relacionados ao índice.
-O GitHub Actions roda a suíte completa com PostgreSQL em cada PR. Para
-exigir o resultado antes do merge, ative a [regra da main](website/docs/testes.md#github-actions).
+O GitHub Actions roda a suíte completa com PostgreSQL e o Trivy em cada PR.
+O [modelo de proteção](.github/rulesets/main-tests.json) exige somente `kanban-service-tests`.
+Para exigir também `kanban-service-trivy`, edite a [regra da main](website/docs/testes.md#github-actions) no GitHub.
 A skill
 [`validar-testes`](.agents/skills/validar-testes/SKILL.md) exige autorização
 humana antes de editar testes aprovados ou que falharam e nova aprovação
@@ -29,13 +34,16 @@ A [skill de revisão](.agents/skills/comentar-para-revisao/SKILL.md) orienta
 as entregas com notas temporárias. Liste os arquivos com `pnpm run review:list`.
 Após aprovação integral, execute `pnpm run review:clean` antes de preparar o
 commit. Para limpar somente um arquivo, use `pnpm run review:clean src/App.ts`.
-A limpeza não altera o índice do Git. Confira o diff antes de adicioná-lo.
+A limpeza de comentários em testes exige autorização específica e nova aprovação do diff. A limpeza não altera o índice do Git. Confira o diff antes de adicioná-lo.
 
-Serviço HTTP do Kanban. A rota `GET /api/health` só é registrada com
-`pnpm run dev` (opção `--local-env`) e `NODE_ENV=development`. Em produção,
-testes e na inicialização padrão com `pnpm run start`, a rota retorna 404.
+## Desenvolvimento local
 
-Com Node.js 24 e Docker Compose, execute na raiz do serviço, sem o frontend:
+`GET /api/health` e o Swagger ficam disponíveis com `pnpm run dev:local` em
+`NODE_ENV=development`. O Compose executa esse mesmo script dentro da API
+quando você usa `pnpm run dev`. Em produção, testes e com `pnpm run start`,
+essas rotas retornam 404.
+
+Com Node.js 24, pnpm 12.16.1 e Docker Compose com suporte a Watch, execute na raiz do serviço, sem o frontend:
 
 ```sh
 pnpm run setup:dev
@@ -74,7 +82,16 @@ O comando requer rede e falha se não puder confirmar uma data. Use também
 Exceções de segurança exigem justificativa documentada e revalidação em
 um mês de calendário. A skill detalha o tratamento dos ignores do Trivy.
 
-### Trivy local
+### Imagem de produção
+
+Desenvolvimento e compilação usam Debian Bookworm. A etapa `prod-deps` instala as dependências de execução no mesmo Alpine 3.25 usado em produção. O comando padrão da imagem inicia apenas o servidor com `node dist/server.js`. Execute as migrations separadamente antes de subir a API. npm, pnpm, Yarn e Corepack ficam fora do ambiente de execução. Consulte a [triagem das imagens](website/docs/trivy.md).
+
+### Trivy local e no GitHub Actions
+
+O workflow [Trivy](.github/workflows/trivy.yml) executa o check
+`kanban-service-trivy` em pull requests, filas de merge, pushes na `main`,
+manualmente e às segundas-feiras às 06h17 UTC. Para exigir o resultado
+antes do merge, adicione o check às regras da branch após a primeira execução.
 
 Com Docker em execução, rode `pnpm run security` na pasta da API para analisar
 o projeto e reconstruir e verificar a imagem de produção. Para separar as
@@ -248,10 +265,10 @@ Defina a chave primária das entidades de negócio nas migrations com
 chaves estrangeiras, sem gerar um novo valor para a referência.
 
 Omita o ID nos dados de criação e no `INSERT`. Recupere o valor gerado
-com `RETURNING id`. Por exemplo, para uma futura tabela de quadros:
+com `RETURNING id`. A migration 003 já criou `public.boards`. Para inserir um quadro com o nome passado pelo driver `pg`, use
 
 ```sql
-INSERT INTO boards (name) VALUES ($1) RETURNING id;
+INSERT INTO public.boards (name) VALUES ($1) RETURNING id;
 ```
 
 O driver `pg` retorna o UUID como string. Para validar IDs recebidos em
@@ -261,18 +278,16 @@ Para ordenação cronológica, use `created_at`.
 
 ## Datas e horários
 
-As conexões da API usam UTC. Para registrar instantes nas tabelas de negócio,
-inclua as colunas abaixo e associe o gatilho da migration `002_audit_timestamps.sql`
-à tabela na mesma migration que a cria. Exemplo para a tabela de quadros:
+As conexões da API usam UTC. A migration 003 já criou `created_at`,
+`updated_at` e o gatilho `audit_timestamps` em `public.boards`. Em tabelas
+novas, declare as duas colunas e associe a função da migration 002 na
+mesma migration que cria a tabela. Para consultar os instantes de um quadro,
+passe o UUID como primeiro parâmetro ao driver `pg`.
 
 ```sql
-ALTER TABLE boards
-  ADD COLUMN created_at timestamptz(3) NOT NULL DEFAULT statement_timestamp(),
-  ADD COLUMN updated_at timestamptz(3) NOT NULL DEFAULT statement_timestamp();
-
-CREATE TRIGGER boards_audit_timestamps
-BEFORE INSERT OR UPDATE ON boards
-FOR EACH ROW EXECUTE FUNCTION public.set_audit_timestamps();
+SELECT created_at AS "createdAt", updated_at AS "updatedAt"
+FROM public.boards
+WHERE id = $1;
 ```
 
 O banco define os dois instantes na criação e preserva `created_at` nas
@@ -358,9 +373,28 @@ antes de forçar a parada do container.
 
 ## Deploy
 
-O pipeline deste repositório constrói e publica a imagem a partir do
-`Dockerfile`. No servidor, defina `KANBAN_API_IMAGE` com a imagem publicada e
-execute `docker compose up -d --wait`.
+Os workflows atuais executam testes e verificações de segurança. A imagem
+construída pelo Trivy fica no runner. A publicação e o deploy são manuais.
+
+Para validar a versão localmente, construa a imagem na raiz do serviço.
+
+```sh
+docker build --target production -t kanban-service:local .
+```
+
+No host de destino, defina `KANBAN_API_IMAGE` com uma imagem disponível
+localmente ou no registro. Para usar o build acima no mesmo host, o valor é
+`kanban-service:local`. Forneça `DATABASE_URL` pelo ambiente seguro do processo
+com acesso ao PostgreSQL externo e certificado TLS válido. O Compose de produção
+não cria o banco. Confira o destino antes de executar a migração.
+
+```sh
+docker compose config --quiet
+docker compose run --rm api node dist/database/migrate.js
+```
+
+Após a migração bem-sucedida, execute `docker compose up -d --wait`.
+Use `docker compose ps` para conferir o estado da API.
 
 O Compose verifica internamente se a porta TCP 3001 aceita conexões.
 Essa verificação não testa o processamento de requisições HTTP.

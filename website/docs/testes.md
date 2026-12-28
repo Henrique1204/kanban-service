@@ -42,6 +42,8 @@ O hook segue o código de saída dos testes selecionados. Casos de integração 
 
 O workflow `.github/workflows/tests.yml` executa `pnpm install --frozen-lockfile` e `pnpm run test` com Node 24 em cada pull request, grupo da fila de merge e push na main. Não há filtro por arquivos. O job `kanban-service-tests` usa um PostgreSQL 17 temporário com bancos separados para consultas e migrations. A senha é exclusiva do serviço descartável do runner. Não configure credenciais de produção.
 
+O [workflow do Trivy](./trivy.md) roda separadamente e identifica o resultado como `kanban-service-trivy`. Ele verifica os arquivos e a imagem de produção. Nenhum dos dois workflows publica a imagem.
+
 ### Tornar a verificação obrigatória
 
 O GitHub aplica a proteção no servidor. Publicar o YAML sozinho não bloqueia merges. Depois de publicar o workflow e verificar sua primeira execução em um PR, uma pessoa com acesso administrativo pode importar `.github/rulesets/main-tests.json` em **Settings → Rules → Rulesets → New ruleset → Import a ruleset**. Confira as regras existentes para evitar duplicidade. Como alternativa, com o GitHub CLI autenticado, execute uma vez na raiz do serviço:
@@ -51,7 +53,7 @@ gh api --method POST repos/Henrique1204/kanban-service/rulesets --input .github/
 gh api repos/Henrique1204/kanban-service/rules/branches/main
 ```
 
-Confira o contexto `kanban-service-tests` em `required_status_checks`. A [regra de proteção](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets) exige o resultado do GitHub Actions e a branch atualizada com a main. Também pode bloquear pushes diretos sem a verificação. O arquivo local não sincroniza mudanças futuras automaticamente.
+O modelo importado inclui apenas `kanban-service-tests` em `required_status_checks`. Para exigir os dois resultados, após a primeira execução do Trivy edite o ruleset da `main` e adicione `kanban-service-trivy` em **Require status checks to pass**. Se a regra já existir, edite-a diretamente e evite repetir o POST. A [regra de proteção](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets) exige o resultado do GitHub Actions e a branch atualizada com a main. Também pode bloquear pushes diretos sem a verificação. O arquivo local não sincroniza mudanças futuras automaticamente.
 
 ### Quando o teste falhar
 

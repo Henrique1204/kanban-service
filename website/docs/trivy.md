@@ -38,6 +38,38 @@ $LASTEXITCODE
 - **1** indica achado HIGH, CRITICAL ou segredo que bloqueia a entrega. Localize o alvo e o pacote ou arquivo afetado.
 - **2** indica análise incompleta. Confira Docker, acesso às bases e validade das exceções. Corrija a causa e repita antes de concluir que a análise está limpa.
 
+## Como funciona no GitHub Actions
+
+O workflow `.github/workflows/trivy.yml` executa `kanban-service-trivy` em cada pull request, grupo da fila de merge e push na `main`. Às segundas-feiras às 06h17 UTC, a execução na branch padrão procura avisos publicados desde a última mudança. Depois que o workflow estiver na branch padrão, use **Actions → Segurança da API → Run workflow** para repetir a análise manualmente.
+
+O runner usa Node 24 e Docker. Ele chama `node scripts/trivy.mjs all`, o mesmo comando de `pnpm run security`. O script usa módulos nativos do Node, por isso a instalação de dependências ocorre apenas no build da imagem. O job tem permissão de leitura do conteúdo, descarta as credenciais do checkout e não publica a imagem nem o relatório bruto.
+
+Os códigos 1 e 2 fazem o check falhar. Abra o log do job e identifique se houve um bloqueio de segurança ou uma falha de execução. Para impedir merges enquanto o check estiver vermelho, adicione `kanban-service-trivy` em **Settings → Rules → Rulesets → Require status checks to pass** após a primeira execução. Mantenha também o check de testes.
+
+## O que mudou na imagem de produção {#comparacao-docker}
+
+O servidor e o migrador iniciam com Node, sem precisar instalar pacotes. Antes, a etapa final herdava o cache do Corepack e as cópias de `tar` do npm e do pnpm. No levantamento de 28/12/2026 UTC, 22 avisos repetidos nas duas cópias e um aviso do `promzard` respondiam por 45 das 56 ocorrências HIGH. O [build em etapas](https://docs.docker.com/build/building/multi-stage/) separa a instalação da execução. A remoção das ferramentas globais do sistema de arquivos final não apaga os bytes das camadas da imagem base. O ambiente de build ainda precisa de atualizações.
+
+### Comparação das bases
+
+A mesma API foi analisada em Linux amd64 com Trivy 0.77.0. O Debian 12.15 sem gerenciadores apresentou 11 HIGH e um CRITICAL do MiniZip antes das exceções. Distroless Node 24 Debian 13 nonroot apresentou um HIGH na glibc. Alpine 3.25.1 apresentou três HIGH ligados a uma única CVE do BusyBox. Com `busybox`, `busybox-binsh` e `ssl_client` passando de `1.38.0-r9` para `1.38.0-r13`, o scanner deixou de registrar achados na imagem Alpine, mesmo sem filtros. O resultado vale para essas imagens e a base de avisos consultada.
+
+### Triagem dos 11 alertas HIGH do Debian
+
+O [rastreador do Debian](https://security-tracker.debian.org/tracker/) indicava sete CVEs em aberto para Bookworm, sem versão corrigida informada. A presença do pacote não comprova que a API acione o caminho vulnerável.
+
+- [glibc](https://security-tracker.debian.org/tracker/CVE-2026-146838) aparece em `libc6` e `libc-bin`. Conversões de caracteres em código nativo podem causar corrupção de memória. Como a biblioteca é compartilhada, a ausência de uma chamada direta no TypeScript não descarta exposição.
+- [ncurses](https://security-tracker.debian.org/tracker/CVE-2025-69720) aparece em `libtinfo6`, `ncurses-base` e `ncurses-bin`. O risco envolve processamento de dados de terminal. A API não tem interface de terminal interativa.
+- [systemd](https://security-tracker.debian.org/tracker/CVE-2026-16742) aparece em `libsystemd0` e `libudev1`. A falha envolve registros de usuários do serviço `systemd-homed`. Não encontramos esse executável na imagem.
+- [dpkg](https://security-tracker.debian.org/tracker/CVE-2026-91094) pode alterar arquivos ao manipular pacotes-fonte com links simbólicos. A API não instala pacotes Debian ao atender requisições.
+- [gzip](https://security-tracker.debian.org/tracker/CVE-2026-41992) pode expor memória ao descompactar LZH. Não encontramos chamadas ao utilitário para processar uploads.
+- [libacl1](https://security-tracker.debian.org/tracker/CVE-2026-54369) pode seguir links durante mudanças de permissões. O usuário sem privilégios e o sistema de arquivos somente leitura limitam esse risco.
+- [perl-base](https://security-tracker.debian.org/tracker/CVE-2026-9538) foi associado a consumo excessivo de recursos em `Archive::Tar`. A busca em `/usr` não encontrou `Tar.pm` e a API não invoca Perl.
+
+### O alerta LOW do Dockerfile
+
+O DS-0026 indica que a imagem não declara `HEALTHCHECK`. O Compose de produção verifica a porta TCP 3001, enquanto o de desenvolvimento consulta `/api/health`. Uma execução com `docker run` sem configuração adicional não herda essas verificações. O alerta continua visível e não bloqueia o check.
+
 ## Como interpretar um alerta
 
 Imagine um alerta HIGH na imagem sem correspondente no lockfile. Comece identificando o ecossistema do pacote. Se for um pacote da distribuição Linux, consulte o aviso da distribuição. Ela pode aplicar uma correção mantendo a versão principal antiga. Veja como o Trivy escolhe [fontes de avisos e severidades](https://trivy.dev/latest/docs/scanner/vulnerability/).
@@ -59,6 +91,12 @@ O script fixa a imagem do scanner por [digest](https://docs.docker.com/dhi/core-
 
 ## Quando uma exceção é aceitável?
 
-Comece pela leitura sem supressões. Uma exceção em `.trivyignore.yaml` precisa identificar o aviso e o caminho ou pacote afetado. Registre data, justificativa, evidência, risco residual, mitigação e responsável. Limite a validade a um mês de calendário. Uma revisão em 31 de janeiro de 2027 vence em `2027-02-28T00:00:00Z`. Refaça a triagem antes de renovar.
+Comece pela leitura sem supressões. Uma exceção em `.trivyignore.yaml` precisa identificar o aviso e o caminho ou pacote afetado. Registre data, justificativa, evidência, risco residual, mitigação e responsável. Por padrão, limite a validade a um mês de calendário. Uma revisão em 31 de janeiro de 2027 vence em `2027-02-28T00:00:00Z`. Refaça a triagem antes de renovar.
 
-Rode `node --test tests/trivy.test.mjs` para conferir a política local sem Docker. Esses testes verificam o tratamento de resultados e exceções. Para saber o estado atual do serviço, é necessário executar os scanners com as bases atualizadas.
+### Histórico do MiniZip no Debian
+
+O [Debian Security Tracker](https://security-tracker.debian.org/tracker/CVE-2023-45853) informa que o zlib de Bookworm não compila o MiniZip afetado. Na imagem, `dpkg -L zlib1g` listou a biblioteca libz e a busca por MiniZip não encontrou arquivos. Remover zlib1g quebraria dependências de dpkg e util-linux.
+
+Na migração para Alpine, retiramos o filtro da CVE-2023-45853 e o prazo excepcional de três meses. O pacote Debian não integra a nova imagem. Uma nova ocorrência exige triagem própria.
+
+Rode `node --test tests/trivy.test.mjs tests/trivy-zlib.test.mjs` para conferir a política local sem Docker. Esses testes verificam o tratamento de resultados e exceções. Para saber o estado atual do serviço, é necessário executar os scanners com as bases atualizadas.
