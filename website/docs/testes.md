@@ -44,6 +44,16 @@ O workflow `.github/workflows/tests.yml` executa `pnpm install --frozen-lockfile
 
 O [workflow do Trivy](./trivy.md) roda separadamente e identifica o resultado como `kanban-service-trivy`. Ele verifica os arquivos e a imagem de produção. Nenhum dos dois workflows publica a imagem.
 
+### Comentários e labels no PR {#relatorio-pr}
+
+O workflow `.github/workflows/pr-report.yml` escuta o evento [workflow_run](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run) quando terminam **Testes da API** ou **Segurança da API**. Ele só começa a funcionar depois que o arquivo e o script chegam à branch padrão. Para conferir, execute os checks em um PR aberto e veja a conversa do PR. O disparo manual do Trivy fora de um PR não publica comentários.
+
+Cada verificação mantém um comentário do bot com o commit e um link para a tentativa. Em caso de falha, procure a etapa que falhou ou as contagens e os arquivos de teste identificados. O Trivy distingue achados bloqueantes de erros operacionais. Se o log estiver indisponível ou tiver outro formato, abra a execução pelo link para ver o diagnóstico completo.
+
+O bot cria as labels necessárias e substitui somente a oposta do mesmo check. Os pares são `tests:ok` e `tests:nok`, `trivy:ok` e `trivy:nok`. Uma nova tentativa bem-sucedida atualiza o comentário de falha. Cancelamentos não substituem o resultado anterior. Enquanto um check estiver pendente, confira o SHA do comentário. A proteção de merge continua dependendo dos checks obrigatórios.
+
+O job de publicação usa o `GITHUB_TOKEN` com `issues: write` para as labels e comentários, além de leitura das execuções, do PR e do repositório. Executa apenas o script da branch padrão, sem instalar dependências do PR. O script compara repositório, branch e SHA, descarta tentativas antigas e extrai campos limitados dos logs. Não publique logs brutos ou tokens em comentários. Se a atualização falhar, confira a execução **Resultados no PR** e as restrições de permissões da organização.
+
 ### Tornar a verificação obrigatória
 
 O GitHub aplica a proteção no servidor. Publicar o YAML sozinho não bloqueia merges. Depois de publicar o workflow e verificar sua primeira execução em um PR, uma pessoa com acesso administrativo pode importar `.github/rulesets/main-tests.json` em **Settings → Rules → Rulesets → New ruleset → Import a ruleset**. Confira as regras existentes para evitar duplicidade. Como alternativa, com o GitHub CLI autenticado, execute uma vez na raiz do serviço:

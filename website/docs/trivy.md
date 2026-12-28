@@ -46,6 +46,12 @@ O runner usa Node 24 e Docker. Ele chama `node scripts/trivy.mjs all`, o mesmo c
 
 Os códigos 1 e 2 fazem o check falhar. Abra o log do job e identifique se houve um bloqueio de segurança ou uma falha de execução. Para impedir merges enquanto o check estiver vermelho, adicione `kanban-service-trivy` em **Settings → Rules → Rulesets → Require status checks to pass** após a primeira execução. Mantenha também o check de testes.
 
+O [relatório no PR](./testes.md#relatorio-pr) aplica `trivy:ok` quando a análise termina sem bloqueios. Se o check falhar, aplica `trivy:nok` e atualiza o comentário com o motivo. Em caso de bloqueio, mostra as contagens por alvo e até cinco identificadores por alvo. Quando há exceções, considera a última leitura de cada alvo. Valores de segredos não são incluídos.
+
+### Falha de leitura do arquivo da imagem
+
+Se o log indicar `open /api.tar: permission denied`, a análise ficou incompleta (código 2). O Docker pode exportar o arquivo com modo `0600` no Linux. O contêiner sem capacidades extras não consegue ler esse arquivo quando o usuário do scanner difere do proprietário. O script aplica `0644` apenas ao arquivo exportado no Linux, dentro de um diretório temporário privado. O contêiner recebe o arquivo somente para leitura, sem acesso ao socket Docker. O script remove o diretório ao concluir, inclusive em caso de erro. Para repetir a análise, execute `pnpm run security:image`.
+
 ## O que mudou na imagem de produção {#comparacao-docker}
 
 O servidor e o migrador iniciam com Node, sem precisar instalar pacotes. Antes, a etapa final herdava o cache do Corepack e as cópias de `tar` do npm e do pnpm. No levantamento de 28/12/2026 UTC, 22 avisos repetidos nas duas cópias e um aviso do `promzard` respondiam por 45 das 56 ocorrências HIGH. O [build em etapas](https://docs.docker.com/build/building/multi-stage/) separa a instalação da execução. A remoção das ferramentas globais do sistema de arquivos final não apaga os bytes das camadas da imagem base. O ambiente de build ainda precisa de atualizações.

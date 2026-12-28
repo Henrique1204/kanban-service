@@ -20,6 +20,12 @@ commit da API, o Git roda os testes alterados e relacionados ao índice.
 O GitHub Actions roda a suíte completa com PostgreSQL e o Trivy em cada PR.
 O [modelo de proteção](.github/rulesets/main-tests.json) exige somente `kanban-service-tests`.
 Para exigir também `kanban-service-trivy`, edite a [regra da main](website/docs/testes.md#github-actions) no GitHub.
+O [relatório do PR](.github/workflows/pr-report.yml) atualiza um comentário por
+verificação, com o commit, o resultado e o link da execução. As labels são
+`tests:ok` ou `tests:nok` e `trivy:ok` ou `trivy:nok`. O relatório passa a
+funcionar quando o workflow estiver na branch padrão. As labels são informativas.
+Consulte os [detalhes e permissões](website/docs/testes.md).
+
 A skill
 [`validar-testes`](.agents/skills/validar-testes/SKILL.md) exige autorização
 humana antes de editar testes aprovados ou que falharam e nova aprovação
