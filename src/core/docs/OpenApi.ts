@@ -1,7 +1,11 @@
 import { AppError } from '@core/errors/AppError';
 import { ResourceIdSchema } from '@core/http/ResourceIdSchema';
 import { success } from '@core/http/responses';
-import { CreateBoardSchema } from '@modules/boards/BoardSchema';
+import {
+  BoardDetailsSchema,
+  BoardSchema,
+  CreateBoardSchema,
+} from '@modules/boards/BoardSchema';
 import { z } from 'zod';
 
 const json = (name: string, example: object) => ({
@@ -12,22 +16,6 @@ const json = (name: string, example: object) => ({
 });
 
 export function createOpenApi() {
-  const board = z.object({ id: ResourceIdSchema, name: z.string() });
-  const card = z.object({
-    id: ResourceIdSchema,
-    title: z.string(),
-    description: z.string().nullable(),
-    position: z.int().nonnegative(),
-    createdAt: z.iso.datetime({ offset: true }),
-    dueDate: z.iso.date().nullable(),
-    closedAt: z.iso.datetime({ offset: true }).nullable(),
-  });
-  const column = z.object({
-    id: ResourceIdSchema,
-    name: z.string(),
-    position: z.int().nonnegative(),
-    cards: z.array(card),
-  });
   const result = (data: z.ZodType) => ({
     description: 'Sucesso',
     content: {
@@ -45,7 +33,7 @@ export function createOpenApi() {
   const failures = {
     429: { $ref: '#/components/responses/TooManyRequests' },
     500: { $ref: '#/components/responses/InternalError' },
-    502: { description: 'Banco indisponível' },
+    502: { description: 'Falha na consulta ou resultado inválido do banco' },
   };
   const invalid = {
     400: {
@@ -96,12 +84,12 @@ export function createOpenApi() {
       '/api/v1/boards': {
         get: {
           summary: 'Lista quadros ativos',
-          responses: { 200: result(z.array(board)), ...failures },
+          responses: { 200: result(z.array(BoardSchema)), ...failures },
         },
         post: {
           summary: 'Cria um quadro',
           requestBody,
-          responses: { 201: result(board), ...invalid, ...failures },
+          responses: { 201: result(BoardSchema), ...invalid, ...failures },
         },
       },
       '/api/v1/boards/{id}': {
@@ -116,14 +104,14 @@ export function createOpenApi() {
         get: {
           summary: 'Consulta colunas e cartões por posição e ID',
           responses: {
-            200: result(board.extend({ columns: z.array(column) })),
+            200: result(BoardDetailsSchema),
             ...byId,
           },
         },
         patch: {
           summary: 'Altera o nome',
           requestBody,
-          responses: { 200: result(board), ...byId },
+          responses: { 200: result(BoardSchema), ...byId },
         },
       },
     },

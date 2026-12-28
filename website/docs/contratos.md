@@ -11,7 +11,7 @@ const input = CreateBoardSchema.parse({ name: '  Planejamento  ' });
 
 ## Quadros
 
-Use PostgreSQL com as migrations aplicadas e apenas dados de teste. Ainda não há autenticação. Sem banco configurado, operações válidas retornam 502.
+Use PostgreSQL com as migrations aplicadas e apenas dados de teste. Ainda não há autenticação. Operações válidas retornam 502 se o banco estiver ausente, a consulta falhar ou o [resultado violar o contrato](./banco.md).
 
 - POST `/api/v1/boards` com `{"name":"Planejamento"}` retorna 201 e `data` com `id` e `name`.
 - PATCH `/api/v1/boards/:id` recebe o mesmo formato e retorna 200 com o quadro renomeado.
