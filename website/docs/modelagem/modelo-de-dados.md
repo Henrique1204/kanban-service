@@ -27,12 +27,18 @@ erDiagram
     Board {
         UUID id PK
         string name
+        timestamptz createdAt
+        timestamptz updatedAt
+        timestamptz deletedAt "Opcional"
     }
     Column {
         UUID id PK
         UUID boardId FK
         string name
         int position
+        timestamptz createdAt
+        timestamptz updatedAt
+        timestamptz deletedAt "Opcional"
     }
     Card {
         UUID id PK
@@ -40,25 +46,42 @@ erDiagram
         string title
         string description "Opcional"
         int position
-        timestamp createdAt
         date dueDate "Opcional"
-        timestamp closedAt "Opcional"
+        timestamptz closedAt "Opcional"
+        timestamptz createdAt
+        timestamptz updatedAt
+        timestamptz deletedAt "Opcional"
     }
     Tag {
         UUID id PK
         string name
         UUID colorId FK
+        timestamptz createdAt
+        timestamptz updatedAt
+        timestamptz deletedAt "Opcional"
     }
     Color {
         UUID id PK
         string name
         string hex UK
+        timestamptz createdAt
+        timestamptz updatedAt
+        timestamptz deletedAt "Opcional"
     }
     CardTag {
         UUID cardId PK, FK
         UUID tagId PK, FK
+        timestamptz createdAt
+        timestamptz updatedAt
+        timestamptz deletedAt "Opcional"
     }
 ```
+
+### Auditoria e exclusão lógica
+
+As seis tabelas, inclusive `card_tags`, usam `timestamptz(3)`. O gatilho preenche `createdAt` (`created_at`) na criação e atualiza `updatedAt` (`updated_at`) a cada escrita. O campo `deletedAt` (`deleted_at`) fica nulo enquanto o registro está ativo. Veja as [convenções de auditoria](../entidades.md).
+
+O repositório filtra `deleted_at IS NULL` ao listar, consultar e renomear quadros. Na consulta detalhada, aplica o filtro também às colunas e aos cartões. Uma coluna excluída oculta seus cartões nessa consulta sem alterar os registros deles. A API ainda não oferece uma rota de exclusão de quadros.
 
 ### Como ler os símbolos
 
@@ -90,7 +113,7 @@ O banco exige códigos únicos no formato `#RRGGBB` em maiúsculas. A [paleta in
 
 ### Datas do cartão
 
-`dueDate` representa um dia do calendário. `createdAt` e `closedAt` representam instantes. Fechar um cartão preserva sua existência no quadro. A [exclusão lógica e os campos comuns de auditoria](../entidades.md) são uma decisão separada. O desenho omite esses campos repetidos para facilitar a leitura.
+`dueDate` representa um dia do calendário. `createdAt` e `closedAt` representam instantes. Fechar um cartão preserva sua existência no quadro. Um cartão fechado continua visível enquanto ele, a coluna e o quadro estiverem ativos.
 
 ## Evolução futura · usuários e acesso
 
