@@ -27,7 +27,7 @@ Em outro terminal, consulte `GET http://localhost:3001/api/health`. Com a config
 Essa resposta confirma que a API recebeu a requisição. A rota não consulta o banco. Abra [Swagger UI](http://localhost:3001/api/docs/) para executar a mesma operação pelo navegador. Se a porta estiver em uso pelo frontend, ajuste `PORT` para o Node no host ou `KANBAN_API_DEV_PORT` para o Compose da API e atualize o endereço.
 
 :::info Estado do projeto
-Após as migrations, o banco contém as tabelas do primeiro quadro e a paleta de cores. O modo local acima pode iniciar sem banco. Os endpoints de negócio ainda não estão disponíveis. A lista de operações reais está no [OpenAPI local](http://localhost:3001/api/docs/openapi.json).
+Após as migrations, o banco contém as tabelas do primeiro quadro e a paleta de cores. O modo local acima pode iniciar sem banco. As [rotas de quadros](./contratos.md) precisam do banco e ainda não têm autenticação. A lista de operações reais está no [OpenAPI local](http://localhost:3001/api/docs/openapi.json).
 :::
 
 ## Escolha um percurso

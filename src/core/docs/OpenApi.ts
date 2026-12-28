@@ -12,6 +12,61 @@ const json = (name: string, example: object) => ({
 });
 
 export function createOpenApi() {
+  const board = z.object({ id: ResourceIdSchema, name: z.string() });
+  const card = z.object({
+    id: ResourceIdSchema,
+    title: z.string(),
+    description: z.string().nullable(),
+    position: z.int().nonnegative(),
+    createdAt: z.iso.datetime({ offset: true }),
+    dueDate: z.iso.date().nullable(),
+    closedAt: z.iso.datetime({ offset: true }).nullable(),
+  });
+  const column = z.object({
+    id: ResourceIdSchema,
+    name: z.string(),
+    position: z.int().nonnegative(),
+    cards: z.array(card),
+  });
+  const result = (data: z.ZodType) => ({
+    description: 'Sucesso',
+    content: {
+      'application/json': { schema: z.toJSONSchema(z.object({ data })) },
+    },
+  });
+  const requestBody = {
+    required: true,
+    content: {
+      'application/json': {
+        schema: { $ref: '#/components/schemas/CreateBoard' },
+      },
+    },
+  };
+  const failures = {
+    429: { $ref: '#/components/responses/TooManyRequests' },
+    500: { $ref: '#/components/responses/InternalError' },
+    502: { description: 'Banco indisponível' },
+  };
+  const invalid = {
+    400: {
+      description: 'Entrada inválida',
+      content: {
+        'application/json': {
+          schema: {
+            oneOf: [
+              { $ref: '#/components/schemas/Error' },
+              { $ref: '#/components/schemas/ValidationError' },
+            ],
+          },
+        },
+      },
+    },
+  };
+  const byId = {
+    ...failures,
+    ...invalid,
+    404: { description: 'Quadro não encontrado' },
+  };
   const error = z.object({ message: z.string(), code: z.string() });
   const errorExample = ({ message, code }: AppError) => ({
     error: { message, code },
@@ -21,8 +76,7 @@ export function createOpenApi() {
     info: {
       title: 'Kanban API',
       version: '0.1.0',
-      description:
-        'Documentação local. A criação de quadros ainda não possui rota HTTP.',
+      description: 'Documentação local. Operações de quadros sem autenticação.',
     },
     paths: {
       '/api/health': {
@@ -37,6 +91,39 @@ export function createOpenApi() {
             },
             500: { $ref: '#/components/responses/InternalError' },
           },
+        },
+      },
+      '/api/v1/boards': {
+        get: {
+          summary: 'Lista quadros ativos',
+          responses: { 200: result(z.array(board)), ...failures },
+        },
+        post: {
+          summary: 'Cria um quadro',
+          requestBody,
+          responses: { 201: result(board), ...invalid, ...failures },
+        },
+      },
+      '/api/v1/boards/{id}': {
+        parameters: [
+          {
+            in: 'path',
+            name: 'id',
+            required: true,
+            schema: { $ref: '#/components/schemas/ResourceId' },
+          },
+        ],
+        get: {
+          summary: 'Consulta colunas e cartões por posição e ID',
+          responses: {
+            200: result(board.extend({ columns: z.array(column) })),
+            ...byId,
+          },
+        },
+        patch: {
+          summary: 'Altera o nome',
+          requestBody,
+          responses: { 200: result(board), ...byId },
         },
       },
     },

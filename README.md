@@ -1,6 +1,6 @@
 # Kanban Service
 
-API do Kanban em Node.js 24, TypeScript e Express 5. As migrations criam as tabelas do quadro e a paleta de etiquetas. As rotas de negócio e a autenticação ainda estão em desenvolvimento.
+API do Kanban em Node.js 24, TypeScript e Express 5. As migrations criam as tabelas do quadro e a paleta de etiquetas. Os quadros ainda não têm autenticação. Use apenas dados de teste.
 
 Para começar, instale o pnpm 12.16.1 e escolha entre [desenvolvimento local](#desenvolvimento-local) e [execução da imagem de produção](#deploy).
 
@@ -140,7 +140,7 @@ Com `pnpm run dev` e `NODE_ENV=development`, abra
 [Swagger UI](http://localhost:3001/api/docs/) ou o
 [contrato OpenAPI 3.1](http://localhost:3001/api/docs/openapi.json).
 Ajuste a porta se necessário. Use **Try it out** em `GET /api/health`.
-O schema `CreateBoard` vem do Zod e ainda não possui uma operação HTTP.
+Em `/api/v1/boards`, use GET para listar e POST com `{"name":"Planejamento"}` para criar. Em `/api/v1/boards/:id`, use GET para consultar colunas e cartões ordenados ou PATCH com o mesmo formato para renomear. As operações exigem PostgreSQL com as migrations aplicadas.
 Os exemplos de erros reutilizáveis ficam em `components.responses` no JSON.
 
 A interface, seus arquivos e o contrato ficam indisponíveis com `pnpm run start`,

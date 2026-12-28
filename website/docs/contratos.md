@@ -9,7 +9,18 @@ const input = CreateBoardSchema.parse({ name: '  Planejamento  ' });
 // input.name passa a ser 'Planejamento'
 ```
 
-Em uma futura rota POST, monte `express.json()` antes do controller e passe o retorno de `parse` ao serviço. O schema não transforma o objeto original. Defina também o limite de corpo e o tratamento de JSON malformado antes de expor essa rota. Hoje o erro genérico do parser não possui um ramo próprio no middleware.
+## Quadros
+
+Use PostgreSQL com as migrations aplicadas e apenas dados de teste. Ainda não há autenticação. Sem banco configurado, operações válidas retornam 502.
+
+- POST `/api/v1/boards` com `{"name":"Planejamento"}` retorna 201 e `data` com `id` e `name`.
+- PATCH `/api/v1/boards/:id` recebe o mesmo formato e retorna 200 com o quadro renomeado.
+- GET `/api/v1/boards` retorna 200 e `data` com todos os quadros ativos em ordem de criação e ID, apenas com `id` e `name`.
+- GET `/api/v1/boards/:id` retorna 200 com o quadro e `columns`. Cada coluna contém `cards`. As duas listas incluem apenas registros ativos, em ordem crescente de `position` e depois de `id`. Listas vazias aparecem como `[]`.
+
+UUID v4 malformado gera 400. Um quadro ausente ou excluído gera 404 com `BOARD_NOT_FOUND`. POST e PATCH rejeitam campos extras, JSON inválido e corpos acima de 16 KiB com 400. O Zod rejeita padrões comuns de injeção. As consultas parametrizadas mantêm o texto separado do SQL.
+
+Para validar, configure `TEST_DATABASE_URL` com um PostgreSQL descartável e rode `node --import tsx --test tests/board-http.test.mjs`.
 
 ## Respostas e falhas previsíveis
 

@@ -20,7 +20,7 @@ Em `src/modules/boards/BoardSchema.ts`, o campo `name` passa pelas operações a
 ```ts
 import { z } from 'zod';
 
-const CreateBoardSchema = z.object({
+const CreateBoardSchema = z.strictObject({
   name: z.string().trim().min(1).max(100),
 });
 type CreateBoardInput = z.infer<typeof CreateBoardSchema>;
@@ -52,7 +52,7 @@ A primeira saída contém `Planejamento` sem espaços nas pontas. As demais expl
 
 **Na inicialização**, `src/core/config/env.ts` usa `safeParse`. O resultado tem uma propriedade `success` que permite escolher o próximo passo sem capturar uma exceção. Se a configuração falhar, é possível informar quais chaves precisam de correção sem expor seus conteúdos.
 
-**Em uma futura rota de quadros**, `const input = CreateBoardSchema.parse(request.body)` devolve os dados tratados ou lança `ZodError`. O middleware em `src/core/middlewares/ErrorHandler.ts` converte esse erro em HTTP 400 com `VALIDATION_ERROR` e uma lista de campos e mensagens. Monte o leitor de JSON antes da rota e trate JSON malformado separadamente. A rota de criação ainda não existe.
+**No POST e no PATCH de quadros**, `const input = CreateBoardSchema.parse(request.body)` devolve os dados tratados ou lança `ZodError`. O middleware em `src/core/middlewares/ErrorHandler.ts` converte esse erro em HTTP 400 com `VALIDATION_ERROR` e uma lista de campos e mensagens. O leitor JSON limita o corpo a 16 KiB. O schema também rejeita o caractere nulo e padrões comuns de injeção. A proteção no banco vem dos parâmetros SQL.
 
 **No contrato**, `z.toJSONSchema(CreateBoardSchema, { io: 'input' })` descreve o que o cliente pode enviar. A [conversão para JSON Schema](https://zod.dev/json-schema) não executa `trim`. Documente a transformação com exemplos no [Swagger](./swagger.md).
 

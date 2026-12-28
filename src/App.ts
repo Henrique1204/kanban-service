@@ -5,10 +5,15 @@ import { AppError } from '@core/errors/AppError';
 import { errorHandler } from '@core/middlewares/ErrorHandler';
 import { createRateLimiter } from '@core/middlewares/RateLimiter';
 import { requestLogger } from '@core/middlewares/RequestLogger';
+import { BoardController } from '@modules/boards/BoardController';
+import { BoardRepository } from '@modules/boards/BoardRepository';
+import { boardRoutes } from '@modules/boards/BoardRoutes';
+import { BoardService } from '@modules/boards/BoardService';
 import { HealthController } from '@modules/health/HealthController';
 import { HealthRoutes } from '@modules/health/HealthRoutes';
 import express from 'express';
 import helmet from 'helmet';
+import type { Pool } from 'pg';
 
 export class App {
   readonly express = express();
@@ -19,6 +24,7 @@ export class App {
     local = false,
     trustedProxies = env.TRUSTED_PROXY_IPS,
     logger = createLogger(),
+    pool = undefined as Pick<Pool, 'query'> | undefined,
   } = {}) {
     this.express.set('env', mode);
     this.express.set('trust proxy', trustedProxies ?? []);
@@ -38,6 +44,8 @@ export class App {
       this.express.use('/api', healthRoutes.router);
     }
     this.express.use(createRateLimiter());
+    const boards = new BoardRepository(pool);
+    boardRoutes(this.v1, new BoardController(new BoardService(boards)));
     this.express.use('/api/v1', this.v1);
     if (localDevelopment) {
       this.express.use('/api/docs', createDocsRoutes());

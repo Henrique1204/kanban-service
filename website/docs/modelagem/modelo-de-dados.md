@@ -13,7 +13,7 @@ As [migrations 003 a 005](../migrations.md) criam as seis tabelas do primeiro di
 
 ## Primeiro quadro
 
-Leia as conexões a partir de **Board**. Um quadro pode começar vazio. Cada coluna pertence a um único quadro e cada cartão fica em uma única coluna. Criar outro quadro no futuro significa adicionar outro registro em `Board`.
+Leia as conexões a partir de **Board**. Um quadro pode começar vazio. Cada coluna pertence a um único quadro e cada cartão fica em uma única coluna. A API usa `name` para o quadro e `title` para o cartão. A consulta ordena colunas por quadro e cartões por coluna, em ordem crescente de `position`, com desempate por `id`.
 
 ```mermaid
 erDiagram
