@@ -39,6 +39,8 @@ test('Swagger local serve interface, scripts e contrato OpenAPI', async (context
     '/api/health',
     '/api/v1/boards',
     '/api/v1/boards/{id}',
+    '/api/v1/columns',
+    '/api/v1/columns/{id}',
   ]);
   const success = spec.paths['/api/health'].get.responses[200];
   assert.deepEqual(success.content['application/json'].example, {
