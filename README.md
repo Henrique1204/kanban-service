@@ -248,6 +248,10 @@ para `HealthController.ts`, que responde sem consultar o banco de dados.
 Registre os módulos de negócio no roteador `this.v1` em `App.ts`.
 Por exemplo, `this.v1.use('/boards', boardRoutes.router)` monta as rotas de
 quadros sob `/api/v1/boards`. Documente o caminho completo no OpenAPI.
+
+Use POST `/api/v1/columns` com `boardId` e `title`. PATCH e DELETE usam
+`/api/v1/columns/:id`. Consulte colunas e cartões em GET `/api/v1/boards/:id`.
+Veja as [regras de posição](website/docs/contratos.md#colunas).
 O health check e o Swagger permanecem em `/api/health` e `/api/docs`,
 exclusivos do desenvolvimento local.
 

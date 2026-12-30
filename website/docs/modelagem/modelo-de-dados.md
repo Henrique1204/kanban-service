@@ -93,7 +93,9 @@ O repositório filtra `deleted_at IS NULL` ao listar, consultar e renomear quadr
 
 Suponha que o cartão “Revisar convite” esteja na terceira posição de **A fazer**. Ao movê-lo para o início de **Em andamento**, mudam `Card.columnId` e `Card.position`. A posição da coluna em relação às outras continua em `Column.position`. Os dois campos são inteiros e têm escopos diferentes.
 
-O quadro do cartão é encontrado pela coluna. Evitamos guardar também `Card.boardId` porque a mesma informação poderia divergir. A estratégia para reorganizar posições em uma movimentação simultânea continua em aberto.
+O quadro do cartão é encontrado pela coluna. Evitamos guardar também `Card.boardId` porque a mesma informação poderia divergir. A concorrência na movimentação de cartões continua em aberto.
+
+Para colunas, a API grava `title` em `columns.name`. Cada escrita bloqueia a linha do quadro com `FOR UPDATE` até o fim da transação. Assim, criações concorrentes consultam o máximo já confirmado. A desativação conserva a posição. Ao mover, a API reordena todas as colunas do quadro, inclusive inativas, a partir de zero e preserva a ordem relativa das demais.
 
 ### Etiquetas globais
 

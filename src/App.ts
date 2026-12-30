@@ -9,6 +9,8 @@ import { BoardController } from '@modules/boards/BoardController';
 import { BoardRepository } from '@modules/boards/BoardRepository';
 import { boardRoutes } from '@modules/boards/BoardRoutes';
 import { BoardService } from '@modules/boards/BoardService';
+import { columnRoutes } from '@modules/columns/ColumnRoutes';
+import { ColumnService } from '@modules/columns/ColumnService';
 import { HealthController } from '@modules/health/HealthController';
 import { HealthRoutes } from '@modules/health/HealthRoutes';
 import express from 'express';
@@ -24,7 +26,7 @@ export class App {
     local = false,
     trustedProxies = env.TRUSTED_PROXY_IPS,
     logger = createLogger(),
-    pool = undefined as Pick<Pool, 'query'> | undefined,
+    pool = undefined as Pool | undefined,
   } = {}) {
     this.express.set('env', mode);
     this.express.set('trust proxy', trustedProxies ?? []);
@@ -46,6 +48,7 @@ export class App {
     this.express.use(createRateLimiter());
     const boards = new BoardRepository(pool);
     boardRoutes(this.v1, new BoardController(new BoardService(boards)));
+    columnRoutes(this.v1, new ColumnService(pool));
     this.express.use('/api/v1', this.v1);
     if (localDevelopment) {
       this.express.use('/api/docs', createDocsRoutes());

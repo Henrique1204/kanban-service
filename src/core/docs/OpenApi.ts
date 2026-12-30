@@ -6,6 +6,11 @@ import {
   BoardSchema,
   CreateBoardSchema,
 } from '@modules/boards/BoardSchema';
+import {
+  ColumnSchema,
+  CreateColumnSchema,
+  UpdateColumnSchema,
+} from '@modules/columns/ColumnSchema';
 import { z } from 'zod';
 
 const json = (name: string, example: object) => ({
@@ -55,6 +60,21 @@ export function createOpenApi() {
     ...invalid,
     404: { description: 'Quadro não encontrado' },
   };
+  const columnBody = (schema: z.ZodType) => ({
+    required: true,
+    content: {
+      'application/json': {
+        schema: {
+          ...z.toJSONSchema(schema, { io: 'input' }),
+          minProperties: 1,
+        },
+      },
+    },
+  });
+  const columnErrors = {
+    ...byId,
+    404: { description: 'Coluna ou quadro indisponível' },
+  };
   const error = z.object({ message: z.string(), code: z.string() });
   const errorExample = ({ message, code }: AppError) => ({
     error: { message, code },
@@ -64,7 +84,8 @@ export function createOpenApi() {
     info: {
       title: 'Kanban API',
       version: '0.1.0',
-      description: 'Documentação local. Operações de quadros sem autenticação.',
+      description:
+        'Documentação local. Operações de quadros e colunas sem autenticação.',
     },
     paths: {
       '/api/health': {
@@ -112,6 +133,36 @@ export function createOpenApi() {
           summary: 'Altera o nome',
           requestBody,
           responses: { 200: result(BoardSchema), ...byId },
+        },
+      },
+      '/api/v1/columns': {
+        post: {
+          summary: 'Adiciona uma coluna no fim do quadro',
+          requestBody: columnBody(CreateColumnSchema),
+          responses: { 201: result(ColumnSchema), ...byId },
+        },
+      },
+      '/api/v1/columns/{id}': {
+        parameters: [
+          {
+            in: 'path',
+            name: 'id',
+            required: true,
+            schema: { $ref: '#/components/schemas/ResourceId' },
+          },
+        ],
+        patch: {
+          summary: 'Altera título ou posição, ou ambos',
+          description: 'Posições a partir de zero incluem colunas desativadas.',
+          requestBody: columnBody(UpdateColumnSchema),
+          responses: { 200: result(ColumnSchema), ...columnErrors },
+        },
+        delete: {
+          summary: 'Desativa a coluna sem alterar sua posição',
+          responses: {
+            204: { description: 'Coluna desativada' },
+            ...columnErrors,
+          },
         },
       },
     },
