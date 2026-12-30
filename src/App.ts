@@ -9,6 +9,8 @@ import { BoardController } from '@modules/boards/BoardController';
 import { BoardRepository } from '@modules/boards/BoardRepository';
 import { boardRoutes } from '@modules/boards/BoardRoutes';
 import { BoardService } from '@modules/boards/BoardService';
+import { cardRoutes } from '@modules/cards/CardRoutes';
+import { CardService } from '@modules/cards/CardService';
 import { columnRoutes } from '@modules/columns/ColumnRoutes';
 import { ColumnService } from '@modules/columns/ColumnService';
 import { HealthController } from '@modules/health/HealthController';
@@ -49,6 +51,7 @@ export class App {
     const boards = new BoardRepository(pool);
     boardRoutes(this.v1, new BoardController(new BoardService(boards)));
     columnRoutes(this.v1, new ColumnService(pool));
+    cardRoutes(this.v1, new CardService(pool));
     this.express.use('/api/v1', this.v1);
     if (localDevelopment) {
       this.express.use('/api/docs', createDocsRoutes());
