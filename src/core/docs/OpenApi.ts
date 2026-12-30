@@ -7,6 +7,11 @@ import {
   CreateBoardSchema,
 } from '@modules/boards/BoardSchema';
 import {
+  CardSchema,
+  CreateCardSchema,
+  UpdateCardSchema,
+} from '@modules/cards/CardSchema';
+import {
   ColumnSchema,
   CreateColumnSchema,
   UpdateColumnSchema,
@@ -60,7 +65,7 @@ export function createOpenApi() {
     ...invalid,
     404: { description: 'Quadro não encontrado' },
   };
-  const columnBody = (schema: z.ZodType) => ({
+  const nonEmptyBody = (schema: z.ZodType) => ({
     required: true,
     content: {
       'application/json': {
@@ -85,7 +90,7 @@ export function createOpenApi() {
       title: 'Kanban API',
       version: '0.1.0',
       description:
-        'Documentação local. Operações de quadros e colunas sem autenticação.',
+        'Documentação local. Operações de quadros, colunas e cartões sem autenticação.',
     },
     paths: {
       '/api/health': {
@@ -138,7 +143,7 @@ export function createOpenApi() {
       '/api/v1/columns': {
         post: {
           summary: 'Adiciona uma coluna no fim do quadro',
-          requestBody: columnBody(CreateColumnSchema),
+          requestBody: nonEmptyBody(CreateColumnSchema),
           responses: { 201: result(ColumnSchema), ...byId },
         },
       },
@@ -154,7 +159,7 @@ export function createOpenApi() {
         patch: {
           summary: 'Altera título ou posição, ou ambos',
           description: 'Posições a partir de zero incluem colunas desativadas.',
-          requestBody: columnBody(UpdateColumnSchema),
+          requestBody: nonEmptyBody(UpdateColumnSchema),
           responses: { 200: result(ColumnSchema), ...columnErrors },
         },
         delete: {
@@ -162,6 +167,36 @@ export function createOpenApi() {
           responses: {
             204: { description: 'Coluna desativada' },
             ...columnErrors,
+          },
+        },
+      },
+      '/api/v1/cards': {
+        post: {
+          summary: 'Adiciona um cartão no fim da coluna',
+          description:
+            'JSON de até 16 KiB. A descrição aceita Markdown literal.',
+          requestBody: nonEmptyBody(CreateCardSchema),
+          responses: { 201: result(CardSchema), ...columnErrors },
+        },
+      },
+      '/api/v1/cards/{id}': {
+        parameters: [
+          {
+            in: 'path',
+            name: 'id',
+            required: true,
+            schema: { $ref: '#/components/schemas/ResourceId' },
+          },
+        ],
+        patch: {
+          summary: 'Edita ou move um cartão no mesmo quadro',
+          description:
+            'Posições começam em zero e incluem inativos. Mudar de coluna sem posição envia ao fim. null limpa description, dueDate ou closedAt.',
+          requestBody: nonEmptyBody(UpdateCardSchema),
+          responses: {
+            200: result(CardSchema),
+            ...byId,
+            404: { description: 'Cartão, coluna ou quadro indisponível' },
           },
         },
       },

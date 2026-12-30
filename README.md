@@ -252,6 +252,10 @@ quadros sob `/api/v1/boards`. Documente o caminho completo no OpenAPI.
 Use POST `/api/v1/columns` com `boardId` e `title`. PATCH e DELETE usam
 `/api/v1/columns/:id`. Consulte colunas e cartões em GET `/api/v1/boards/:id`.
 Veja as [regras de posição](website/docs/contratos.md#colunas).
+
+POST `/api/v1/cards` cria um cartão com `columnId`, `title` e, opcionalmente,
+`description` em Markdown e `dueDate`. PATCH `/api/v1/cards/:id` edita ou move
+o cartão. Veja os [exemplos de cartões](website/docs/contratos.md#cartoes).
 O health check e o Swagger permanecem em `/api/health` e `/api/docs`,
 exclusivos do desenvolvimento local.
 

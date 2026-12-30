@@ -28,6 +28,31 @@ DELETE `/api/v1/columns/:id` retorna 204 sem corpo. A coluna e seus cartões som
 
 Valide com `node --import tsx --test tests/columns.test.mjs` usando um banco PostgreSQL vazio e descartável em `TEST_COLUMN_DATABASE_URL`. O teste cria as tabelas e usa conexões simultâneas. Descarte a base após a execução.
 
+## Cartões {#cartoes}
+
+POST `/api/v1/cards` recebe JSON de até 16 KiB, exige `columnId` e `title` e retorna 201. O título perde espaços nas extremidades e precisa conter texto. A posição inicial é zero ou a maior posição da coluna mais um. Use o ID de uma coluna ativa.
+
+```json
+{
+  "columnId": "d25900b3-c595-47ab-a40d-c9f1d81a8497",
+  "title": "Documentar a consulta",
+  "description": "## Consulta  \n\n```sql\n  SELECT 'exemplo';\n```\n",
+  "dueDate": "2027-02-15"
+}
+```
+
+O front pode enviar `JSON.stringify({ columnId, title, description: editor.value })` com `Content-Type: application/json`. O servidor mantém o texto recebido, inclusive recuos, espaços finais e quebras de linha. A renderização depende do leitor Markdown. Desabilite HTML bruto ou sanitize o HTML antes de exibi-lo. A API usa parâmetros SQL para separar o texto do comando, permitindo exemplos de consultas na descrição.
+
+PATCH `/api/v1/cards/:id` retorna 200. Envie ao menos um campo. A atualização parcial permite mover o cartão sem sobrescrever uma edição da descrição. Campos omitidos permanecem iguais.
+
+- `{"position":0}` move para o início. Posições incluem cartões inativos. Ao mudar de coluna no mesmo quadro, informe `columnId` e, opcionalmente, `position`. Sem posição, o cartão vai ao fim do destino.
+- `{"description":null,"dueDate":null}` limpa os dois campos. Uma string vazia é diferente de `null`.
+- `{"closedAt":"2027-02-10T14:00:00.000Z"}` fecha o cartão. Use um instante com milissegundos e fuso. Envie `null` para reabrir.
+
+Ambas as respostas trazem `data` com `id`, `columnId`, `title`, `description`, `position`, `createdAt`, `dueDate` e `closedAt`. No GET do quadro, a coluna pai indica o vínculo. Posição fora dos limites e entradas inválidas retornam 400. Cartões ou colunas indisponíveis e destinos de outro quadro retornam 404.
+
+Para validar, defina `TEST_CARD_DATABASE_URL` com um banco vazio descartável e rode `node --import tsx --test tests/cards.test.mjs`. Descarte a base depois do teste.
+
 ## Validação de quadros e colunas
 
 UUID v4 malformado gera 400. Um quadro ausente ou excluído gera 404 com `BOARD_NOT_FOUND` nas rotas de quadros e na criação de colunas. PATCH e DELETE de colunas indisponíveis retornam 404 com `COLUMN_NOT_FOUND`. POST e PATCH rejeitam campos extras, JSON inválido e corpos acima de 16 KiB com 400. O schema de nomes de quadros rejeita padrões comuns de injeção. As consultas parametrizadas mantêm o texto separado do SQL.
